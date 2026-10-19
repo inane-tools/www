@@ -382,8 +382,8 @@ export default function Home() {
               <img
                 src="/screenshot-compact.webp"
                 alt="The Cherry app playing a track"
-                width={1400}
-                height={899}
+                width={1374}
+                height={862}
                 className="w-full rounded-[8px] border border-border/70 md:h-[55vh] md:w-auto md:max-w-none"
               />
             </div>

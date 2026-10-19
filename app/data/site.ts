@@ -83,7 +83,7 @@ export const site = {
     repo: "https://github.com/inane-tools/board",
     about: [
       "Arrange notes, tasks, images, GIFs, videos, links and nested boards on an infinite canvas, or write in a block editor.",
-      "Built with Tauri v2 + Rust, Svelte 5, TypeScript and Tailwind v4. Board shares its interface and desktop shell with Cherry.",
+      "Built with Tauri v2 + Rust, Svelte 5, TypeScript and Tailwind v4. Board shares its interface foundations with Cherry.",
     ],
     features: [
       {
@@ -153,9 +153,9 @@ export const site = {
 
     about: [
       "Cherry is a YouTube Music desktop client, it features a completely custom frontend that speaks directly to YouTube Music's internal Innertube API, Cherry uses the same endpoints that the official YouTube Music Web app does.",
-      "Built with Tauri v2 + Rust, Svelte 5, TypeScript and Tailwind v4.",
+      "Cherry 2.0 uses Electron + Chromium, Svelte 5, TypeScript and Tailwind v4, bringing the same renderer to Windows and Linux.",
     ],
-    version: "v1.7.0",
+    version: "v2.0.0",
     disclaimer:
       "Cherry is an unofficial client and is not affiliated with, endorsed by, or associated with YouTube, Google or YouTube Music. All trademarks and content belong to their respective owners. To use Cherry, you need your own YouTube account. You are responsible for how you use it and for any consequences, including any effect on your account. The software is provided as is, without warranty of any kind.",
 
@@ -163,11 +163,11 @@ export const site = {
     releases: "https://github.com/inane-tools/cherry/releases/latest",
     downloads: {
       windows:
-        "https://github.com/inane-tools/cherry/releases/download/v1.7.0/Cherry_1.7.0_x64-setup.exe",
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.0/Cherry-Setup-2.0.0-x64.exe",
       flatpak:
-        "https://github.com/inane-tools/cherry/releases/download/v1.7.0/Cherry_1.7.0_x86_64.flatpak",
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.0/Cherry-2.0.0-x86_64.flatpak",
       appimage:
-        "https://github.com/inane-tools/cherry/releases/download/v1.7.0/Cherry_1.7.0_amd64.AppImage",
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.0/Cherry-2.0.0-x86_64.AppImage",
     },
 
     features: [
@@ -179,22 +179,22 @@ export const site = {
       {
         icon: "sidebar",
         title: "A customizable sidebar",
-        body: "Organise playlists in folders with artwork grids, pin favourites, and reorder pins within their group. Resize the sidebar or use compact icons; smaller windows use a drawer. Explore is available below Home.",
+        body: "Organise playlists in folders with artwork grids, and pin playlists, albums, artists and songs. Pins and their order stay separate for each YouTube channel. Resize the sidebar or use compact icons; smaller windows use a drawer.",
       },
       {
         icon: "player",
         title: "Full-screen player",
-        body: "Art, Queue and Lyrics tabs over your artwork, with the selected tab remembered when collapsed. Lyrics are enabled by default, using LRCLIB first and YouTube Music as a fallback.",
+        body: "Art, Queue and Lyrics tabs over your artwork, with the selected tab remembered when collapsed. Go fullscreen with songs or videos. Lyrics use LRCLIB first and YouTube Music as a fallback.",
       },
       {
         icon: "signin",
         title: "In-app sign in",
-        body: "Loads music.youtube.com and keeps the session in the OS keychain, never localStorage. Handles multiple brand accounts, switchable in Settings.",
+        body: "Sign in through music.youtube.com, with saved credentials encrypted using OS secure storage, never localStorage. Switch between brand accounts in Settings; Linux needs an unlocked secure keyring to keep sign-ins across restarts.",
       },
       {
         icon: "library",
         title: "Edit your library",
-        body: "Create and edit playlists, change cover images, add or remove songs, choose a default save playlist, and save or unsave other playlists. Delete your own playlists with an explicit permanent-deletion confirmation.",
+        body: "Create playlists with a description and cover image, edit them, add or remove individual songs, and choose a default save playlist. Save other playlists or delete your own with an explicit confirmation.",
       },
       {
         icon: "queue",
@@ -204,7 +204,7 @@ export const site = {
       {
         icon: "link",
         title: "Paste a link",
-        body: "Paste a YouTube or YouTube Music song or playlist URL into search to preview it, then click to play or open it.",
+        body: "Paste a YouTube or YouTube Music URL to preview it. Search everything or filter songs, artists, albums and playlists with buttons or @songs, @artists, @albums and @playlists.",
       },
       {
         icon: "media",
@@ -214,7 +214,7 @@ export const site = {
       {
         icon: "themes",
         title: "Light & dark themes",
-        body: "Follow the system or choose light or dark. Use album-art or custom accents, optional tinted surfaces, and a soft two-colour backdrop. The window title follows the current track.",
+        body: "Follow the system or choose light or dark. Album-art or custom accents, tinted surfaces and subtle gradients transition smoothly. Startup restores your last palette before fading in the content.",
       },
       {
         icon: "keyboard",
@@ -233,17 +233,22 @@ export const site = {
       },
       {
         icon: "media",
-        title: "Music videos & stations",
-        body: "Play music videos in the expanded player, with adaptive HD up to 1080p, remembered quality and optional black letterboxing. Collapse without interrupting playback, or start a station from a song.",
+        title: "Music videos & mixes",
+        body: "Play music videos in the expanded player, with adaptive HD up to 1080p, remembered quality and optional black letterboxing. Collapse without interrupting playback, or start a mix from a song.",
       },
       {
         icon: "integrations",
-        title: "Signed app updates",
-        body: "Windows and AppImage installations can download signed updates from GitHub inside Cherry. Flatpak users can install the latest release bundle.",
+        title: "GitHub updates",
+        body: "Windows and AppImage installations check GitHub for updates, with checksum-verified downloads and an explicit install-and-restart action. Flatpak users install the latest bundle manually.",
       },
     ] satisfies Feature[],
 
     faq: [
+      {
+        question: "How do I move from Cherry 1.x?",
+        answer:
+          "Keep the old Cherry installed until migration is finished. Close it, install 2.0, accept the welcome-screen disclaimer and choose Migrate from 1.x. Check your imported settings, pins, folders and sign-ins, then uninstall the old Cherry if you want. Tauri 1.x cannot automatically update to 2.0.",
+      },
       {
         question: "Why does Cherry exist?",
         answer:
@@ -277,7 +282,7 @@ export const site = {
       {
         question: "Where is my data stored?",
         answer:
-          "Your session is kept in the Windows credential store or a Secret Service keyring on Linux. Settings and caches stay on your machine, and there is no telemetry.",
+          "Saved sign-ins are encrypted with OS secure storage. Settings, credentials and caches stay in Cherry's local profile, and there is no telemetry. Linux needs a secure keyring; without one, sign-in lasts only for the current session.",
       },
     ] satisfies FAQ[],
   },

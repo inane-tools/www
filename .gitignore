@@ -11,3 +11,6 @@ build
 
 # typescript
 *.tsbuildinfo
+
+# Local source for the optimized Cherry screenshots.
+/new-screen.png
