@@ -8,6 +8,8 @@ import {
 } from "react-router"
 
 import type { Route } from "./+types/root"
+import { ThemeProvider, themeScript } from "~/components/theme"
+import { ReleaseProvider } from "~/components/releases"
 import "./app.css"
 
 export const links: Route.LinksFunction = () => [
@@ -16,15 +18,12 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className="dark snap-y snap-mandatory"
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#050505" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Meta />
         <Links />
       </head>
@@ -38,7 +37,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />
+  return (
+    <ThemeProvider>
+      <ReleaseProvider>
+        <Outlet />
+      </ReleaseProvider>
+    </ThemeProvider>
+  )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

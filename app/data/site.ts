@@ -35,7 +35,7 @@ export const site = {
   name: "inane",
   domain: "inane.tools",
   description:
-    "inane is a one-person software outfit. Every project is built with DeepSeek and exists to fill a particular need.",
+    "inane makes Cherry, a YouTube Music desktop client for Windows, macOS and Linux, and Board, a Windows app for freeform boards and journals.",
 
   url: "https://inane.tools",
   ogImage: "/og-inane.jpg",
@@ -44,12 +44,12 @@ export const site = {
     name: "inane",
     href: "https://github.com/inane-tools",
     x: "https://x.com/inanetools",
+    bluesky: "https://bsky.app/profile/inane.tools",
   },
 
   nav: [
     { label: "Cherry", href: "#cherry" },
     { label: "Board", href: "#board" },
-    { label: "About", href: "#about" },
   ] satisfies { label: string; href: string }[],
 
   about: {
@@ -72,6 +72,7 @@ export const site = {
   board: {
     name: "Board",
     version: "v1.0.0",
+    codename: "Tottori",
     releases: "https://github.com/inane-tools/board/releases/tag/v1.0.0",
     downloads: {
       windows:
@@ -141,7 +142,7 @@ export const site = {
       {
         question: "Where can I download Board?",
         answer:
-          "Use the Windows download button to get the NSIS setup installer from GitHub Releases. Board 1.0 is available for Windows.",
+          "Use the Windows download button to get the NSIS setup installer from GitHub Releases. Board is available for Windows.",
       },
     ] satisfies FAQ[],
   },
@@ -149,101 +150,81 @@ export const site = {
   cherry: {
     name: "Cherry",
     description:
-      "A YouTube Music desktop client for Windows and Linux. Your music, my way.",
+      "A YouTube Music desktop client for Windows, macOS and Linux. Your music, my way.",
 
     about: [
       "Cherry is a YouTube Music desktop client, it features a completely custom frontend that speaks directly to YouTube Music's internal Innertube API, Cherry uses the same endpoints that the official YouTube Music Web app does.",
-      "Cherry 2.0 uses Electron + Chromium, Svelte 5, TypeScript and Tailwind v4, bringing the same renderer to Windows and Linux.",
+      "Cherry 2.0 uses Electron + Chromium, Svelte 5, TypeScript and Tailwind v4, bringing the same renderer to Windows, macOS and Linux.",
     ],
-    version: "v2.0.0",
+    version: "v2.0.2",
+    codename: "Furano",
     disclaimer:
       "Cherry is an unofficial client and is not affiliated with, endorsed by, or associated with YouTube, Google or YouTube Music. All trademarks and content belong to their respective owners. To use Cherry, you need your own YouTube account. You are responsible for how you use it and for any consequences, including any effect on your account. The software is provided as is, without warranty of any kind.",
 
     repo: "https://github.com/inane-tools/cherry",
     releases: "https://github.com/inane-tools/cherry/releases/latest",
     downloads: {
+      macArm64:
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-mac-arm64.dmg",
+      macIntel:
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-mac-x64.dmg",
       windows:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.0/Cherry-Setup-2.0.0-x64.exe",
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-Setup-2.0.2-x64.exe",
       flatpak:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.0/Cherry-2.0.0-x86_64.flatpak",
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-x86_64.flatpak",
       appimage:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.0/Cherry-2.0.0-x86_64.AppImage",
+        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-x86_64.AppImage",
     },
 
     features: [
       {
-        icon: "custom",
-        title: "Fully custom UI",
-        body: "Not a wrapper on the YouTube Music web app - a fully custom interface built for simplicity and good looks.",
-      },
-      {
         icon: "sidebar",
-        title: "A customizable sidebar",
-        body: "Organise playlists in folders with artwork grids, and pin playlists, albums, artists and songs. Pins and their order stay separate for each YouTube channel. Resize the sidebar or use compact icons; smaller windows use a drawer.",
+        title: "Your library",
+        body: "Organise playlists in folders, pin your favourites, and create or edit playlists with custom covers.",
       },
       {
         icon: "player",
-        title: "Full-screen player",
-        body: "Art, Queue and Lyrics tabs over your artwork, with the selected tab remembered when collapsed. Go fullscreen with songs or videos. Lyrics use LRCLIB first and YouTube Music as a fallback.",
-      },
-      {
-        icon: "signin",
-        title: "In-app sign in",
-        body: "Sign in through music.youtube.com, with saved credentials encrypted using OS secure storage, never localStorage. Switch between brand accounts in Settings; Linux needs an unlocked secure keyring to keep sign-ins across restarts.",
-      },
-      {
-        icon: "library",
-        title: "Edit your library",
-        body: "Create playlists with a description and cover image, edit them, add or remove individual songs, and choose a default save playlist. Save other playlists or delete your own with an explicit confirmation.",
+        title: "Player & lyrics",
+        body: "Go fullscreen with artwork, lyrics or music videos up to 1080p. Start a mix from any song.",
       },
       {
         icon: "queue",
-        title: "Queue control",
-        body: "Jump to any track, drag to reorder, remove tracks, or clear the queue. Keep it open in a right sidebar when there is room; smaller windows use the player queue button.",
-      },
-      {
-        icon: "link",
-        title: "Paste a link",
-        body: "Paste a YouTube or YouTube Music URL to preview it. Search everything or filter songs, artists, albums and playlists with buttons or @songs, @artists, @albums and @playlists.",
-      },
-      {
-        icon: "media",
-        title: "OS media integration",
-        body: "OS media controls, hardware media keys, tray playback controls and pinned playlists. Windows taskbar shortcuts show pinned and recent playlists with artwork.",
+        title: "Search & queue",
+        body: "Search the catalogue or paste a YouTube link. Drag tracks to reorder your queue and remove what you don’t want.",
       },
       {
         icon: "themes",
         title: "Light & dark themes",
-        body: "Follow the system or choose light or dark. Album-art or custom accents, tinted surfaces and subtle gradients transition smoothly. Startup restores your last palette before fading in the content.",
-      },
-      {
-        icon: "keyboard",
-        title: "Keyboard shortcuts",
-        body: "Space to play/pause, arrows to seek, Ctrl+arrows to skip and change volume, S/R for shuffle/repeat, Ctrl+F to search (full list in Settings).",
-      },
-      {
-        icon: "sleep",
-        title: "Sleep timer",
-        body: "Stop after 5 minutes to 1.5 hours with a gentle fade, or at the end of the current track.",
-      },
-      {
-        icon: "integrations",
-        title: "Integrations",
-        body: "Show what you're playing as a Discord activity, and scrobble songs to Last.fm.",
+        body: "Follow your system theme or choose your own, with artwork colours, custom accents and tinted surfaces.",
       },
       {
         icon: "media",
-        title: "Music videos & mixes",
-        body: "Play music videos in the expanded player, with adaptive HD up to 1080p, remembered quality and optional black letterboxing. Collapse without interrupting playback, or start a mix from a song.",
+        title: "Desktop controls",
+        body: "Use media keys, keyboard shortcuts and tray controls. Set a sleep timer for when you want playback to stop.",
+      },
+      {
+        icon: "signin",
+        title: "In-app sign in",
+        body: "Sign in to YouTube Music and switch between accounts. Saved sign-ins use your operating system’s secure storage.",
       },
       {
         icon: "integrations",
-        title: "GitHub updates",
-        body: "Windows and AppImage installations check GitHub for updates, with checksum-verified downloads and an explicit install-and-restart action. Flatpak users install the latest bundle manually.",
+        title: "Discord & Last.fm",
+        body: "Share what’s playing on Discord and scrobble your listening to Last.fm.",
+      },
+      {
+        icon: "integrations",
+        title: "Updates",
+        body: "Windows and AppImage builds check GitHub for updates. macOS and Flatpak updates are installed manually.",
       },
     ] satisfies Feature[],
 
     faq: [
+      {
+        question: "How do I install Cherry on macOS?",
+        answer:
+          "Download the Apple Silicon (arm64) or Intel (x64) DMG for your Mac, open it and drag Cherry into Applications. Builds are ad-hoc signed and not notarized, so macOS may ask you to allow Cherry in System Settings → Privacy & Security. Updates are manual: quit Cherry and replace the app in Applications. Your settings and local data are kept; Keychain access or sign-in may need approval again.",
+      },
       {
         question: "How do I move from Cherry 1.x?",
         answer:
@@ -277,7 +258,7 @@ export const site = {
       {
         question: "Which platforms are supported?",
         answer:
-          "Cherry is available for Windows and Linux (x86_64). Windows has a setup installer, and Linux has Flatpak and AppImage downloads. macOS is on the backburner for now.",
+          "Cherry is available for Windows and Linux (x86_64), and macOS on Apple Silicon (arm64) and Intel (x64). Windows has a setup installer, Linux has Flatpak and AppImage downloads, and macOS has DMG installers.",
       },
       {
         question: "Where is my data stored?",

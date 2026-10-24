@@ -29,6 +29,24 @@ const jobs = [
     out: "public/icons/cherry.webp",
     keep: true,
   },
+  {
+    in: "cherry_dark.png",
+    out: "public/screenshot.webp",
+    keep: true,
+    quality: 85,
+  },
+  {
+    in: "cherry_dark.png",
+    out: "public/screenshot-compact.webp",
+    keep: true,
+    quality: 85,
+  },
+  {
+    in: "cherry_light.png",
+    out: "public/screenshot-light.webp",
+    keep: true,
+    quality: 85,
+  },
 ]
 
 const kb = (bytes) => `${Math.round(bytes / 1024)}KB`
@@ -36,7 +54,9 @@ const kb = (bytes) => `${Math.round(bytes / 1024)}KB`
 for (const job of jobs) {
   if (!existsSync(job.in)) continue
   const before = (await stat(job.in)).size
-  await sharp(job.in).webp({ quality: 82, effort: 6 }).toFile(job.out)
+  await sharp(job.in)
+    .webp({ quality: job.quality ?? 82, alphaQuality: 100, effort: 6 })
+    .toFile(job.out)
   const after = (await stat(job.out)).size
   if (!job.keep) await rm(job.in, { force: true })
   console.log(
