@@ -6,4 +6,9 @@ compatibility_date = "2026-08-16"
 
 [assets]
 directory = "./build/client"
-not_found_handling = "single-page-application"
+# Unknown URLs get build/client/404.html with a 404 status (not a 200 copy of the
+# app, which search engines report as a "soft 404").
+not_found_handling = "404-page"
+# Serve /cherry from cherry/index.html as is (no redirect to /cherry/), matching the
+# canonical URLs and the sitemap.
+html_handling = "drop-trailing-slash"

@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import { GitHubIcon } from "~/components/icons/github-icon"
 import { detectPlatform, type Platform } from "~/lib/platform"
 import { DropdownMenu } from "radix-ui"
-import { FaApple, FaLinux, FaWindows } from "react-icons/fa"
+import { FaApple, FaLinux } from "react-icons/fa"
+import { WindowsIcon } from "~/components/icons/windows-icon"
 import { BiChevronDown, BiDownload, BiRightArrowAlt } from "react-icons/bi"
 import { Link } from "react-router"
 import { Button } from "~/components/ui/button"
@@ -25,13 +26,15 @@ function DownloadMenu({
   detected = false,
 }: {
   label: string
-  icon: typeof FaApple
+  icon: typeof FaApple | typeof WindowsIcon
   items: { label: string; href: string }[]
   recommended?: boolean
   detected?: boolean
 }) {
   return (
-    <DropdownMenu.Root>
+    // Non-modal: a modal menu locks page scrolling by hiding the scrollbar and
+    // padding the page, which shifts the layout while it's open.
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
         <Button
           variant={recommended ? "default" : "secondary"}
@@ -39,13 +42,13 @@ function DownloadMenu({
           title={detected ? `${label} — detected platform` : label}
         >
           <Icon aria-hidden="true" />
-          {label}
-          <BiChevronDown aria-hidden="true" />
+          <span className="download-label">{label}</span>
+          <BiChevronDown className="download-chevron" aria-hidden="true" />
         </Button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
-          align="start"
+          align="end"
           sideOffset={8}
           collisionPadding={16}
           className="download-menu"
@@ -85,7 +88,7 @@ export function ProjectDownloads({ project }: { project: Project }) {
     {
       platform: "windows",
       label: "Windows",
-      Icon: FaWindows,
+      Icon: WindowsIcon,
       items: available([{ label: "Windows · x64", href: downloads.windows }]),
     },
     {
@@ -122,6 +125,7 @@ export function ProjectDownloads({ project }: { project: Project }) {
           : `${option.label} · ${item.label}`,
     }))
   )
+  // The main download first, then the other platforms, then the source code.
   return (
     <>
       {main ? (
@@ -136,8 +140,8 @@ export function ProjectDownloads({ project }: { project: Project }) {
                   : "Windows"
               }
             >
-              <FaWindows aria-hidden="true" />
-              Windows
+              <WindowsIcon />
+              <span className="download-label">Windows</span>
             </a>
           </Button>
         ) : (
@@ -153,13 +157,18 @@ export function ProjectDownloads({ project }: { project: Project }) {
         <a href={url}>View downloads on GitHub</a>
       )}
       {otherItems.length > 0 && (
-        <DownloadMenu
-          label="Other platforms"
-          icon={BiDownload}
-          items={otherItems}
-        />
+        <DownloadMenu label="Other" icon={BiDownload} items={otherItems} />
       )}
-
+      <a
+        className="project-icon-link"
+        href={site[project].repo}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${site[project].name} source code on GitHub`}
+        title="Source code on GitHub"
+      >
+        <GitHubIcon className="size-5" />
+      </a>
       {platform === "mobile" ? (
         <span className="download-note">
           {project === "board"
@@ -174,75 +183,17 @@ export function ProjectDownloads({ project }: { project: Project }) {
   )
 }
 
-export function ProjectHeadingActions({
-  project,
-  explore = true,
-}: {
-  project: Project
-  explore?: boolean
-}) {
+/** "Learn more" from a home view to the app's own page. */
+export function ProjectLearnMore({ project }: { project: Project }) {
   return (
-    <div className="project-heading-actions">
-      <a
-        className="project-icon-link"
-        href={site[project].repo}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`${site[project].name} source code on GitHub`}
-        title="Source code on GitHub"
-      >
-        <GitHubIcon className="size-5" />
-      </a>
-      {explore && (
-        <Link
-          className="project-icon-link"
-          to={`/${project}`}
-          aria-label={`Explore ${site[project].name}`}
-          title={`Explore ${site[project].name}`}
-        >
-          <BiRightArrowAlt className="size-5" aria-hidden="true" />
-        </Link>
-      )}
-    </div>
-  )
-}
-
-export function ProjectFeatures({
-  project,
-  heading: Heading = "h3",
-  hideHeading = false,
-}: {
-  project: Project
-  heading?: "h2" | "h3"
-  hideHeading?: boolean
-}) {
-  const data = site[project]
-  return (
-    <section aria-labelledby={`${project}-features`}>
-      <Heading
-        id={`${project}-features`}
-        className={hideHeading ? "sr-only" : "text-lg"}
-      >
-        Features
-      </Heading>
-      <dl
-        className={
-          hideHeading ? "divide-y divide-border" : "mt-3 divide-y divide-border"
-        }
-      >
-        {data.features.map((feature) => (
-          <div
-            key={feature.title}
-            className="grid gap-1 py-3 sm:grid-cols-[160px_1fr] sm:gap-5"
-          >
-            <dt className="text-sm font-medium">{feature.title}</dt>
-            <dd className="text-sm leading-relaxed text-muted-foreground">
-              {feature.body}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <Link
+      className="project-learn-more"
+      to={`/${project}`}
+      aria-label={`Learn more about ${site[project].name}`}
+    >
+      Learn more
+      <BiRightArrowAlt aria-hidden="true" />
+    </Link>
   )
 }
 
@@ -255,17 +206,30 @@ export function ProjectFAQ({
 }) {
   const data = site[project]
   return (
-    <section aria-labelledby={`${project}-faq`}>
-      <Heading id={`${project}-faq`} className="text-lg">
-        What, why, who?
-      </Heading>
-      <Accordion type="single" collapsible className="mt-2">
+    <section className="faq" aria-labelledby={`${project}-faq`}>
+      <div className="faq-intro">
+        <Heading id={`${project}-faq`}>
+          Frequently asked
+        </Heading>
+        <p>
+          Something missing?{" "}
+          <a href={`${data.repo}/issues`} target="_blank" rel="noreferrer">
+            Ask on GitHub
+          </a>
+          .
+        </p>
+      </div>
+      <Accordion type="single" collapsible className="faq-list">
         {data.faq.map((item, index) => (
-          <AccordionItem key={item.question} value={`${project}-${index}`}>
-            <AccordionTrigger className="min-h-11 py-3 text-left text-sm">
+          <AccordionItem
+            key={item.question}
+            value={`${project}-${index}`}
+            className="faq-item"
+          >
+            <AccordionTrigger className="faq-question">
               {item.question}
             </AccordionTrigger>
-            <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+            <AccordionContent className="faq-answer">
               {item.answer}
             </AccordionContent>
           </AccordionItem>

@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import {
   Links,
   Meta,
@@ -10,10 +11,14 @@ import {
 import type { Route } from "./+types/root"
 import { ThemeProvider, themeScript } from "~/components/theme"
 import { ReleaseProvider } from "~/components/releases"
+import { startSmoothScroll } from "~/lib/smooth-scroll"
 import "./app.css"
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", type: "image/svg+xml", href: "/inane-favicon.svg" },
+  { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+  { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  { rel: "manifest", href: "/site.webmanifest" },
 ]
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -21,8 +26,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#050505" />
+        {/* viewport-fit=cover lets the page run under iOS Safari's rounded corners,
+            notch and home indicator; app.css keeps content clear with safe-area insets. */}
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta name="apple-mobile-web-app-title" content="inane" />
+        {/* The site follows the system theme, so the browser picks by scheme. */}
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: dark)"
+          content="#050505"
+        />
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: light)"
+          content="#f4f4f5"
+        />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Meta />
         <Links />
@@ -37,6 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useEffect(() => startSmoothScroll(), [])
   return (
     <ThemeProvider>
       <ReleaseProvider>

@@ -1,5 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react"
-import { BiDesktop, BiMoon, BiSun } from "react-icons/bi"
+import { createContext, useEffect, useRef, useState } from "react"
 
 type Theme = "system" | "light" | "dark"
 const ThemeContext = createContext<{
@@ -7,14 +6,15 @@ const ThemeContext = createContext<{
   setTheme: (theme: Theme) => void
 }>({ theme: null, setTheme: () => {} })
 
-// Runs before first paint so a remembered theme never flashes its opposite.
+// The site follows the system theme. Runs before first paint so the page never
+// flashes the wrong theme, and clears the light/dark choice the old theme button
+// saved, so returning visitors follow their system again.
 export const themeScript = `(() => {
-  let theme = 'system';
-  try { const saved = localStorage.getItem('inane-theme'); if (['light', 'dark'].includes(saved)) theme = saved; } catch {}
+  const theme = 'system';
+  try { localStorage.removeItem('inane-theme'); } catch {}
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.dataset.themePreference = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#050505' : '#f4f4f5');
 })();`
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -51,9 +51,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           preference === "dark" || (preference === "system" && media.matches)
         root.classList.toggle("dark", useDark)
         root.dataset.themePreference = preference
-        document
-          .querySelector('meta[name="theme-color"]')
-          ?.setAttribute("content", useDark ? "#050505" : "#f4f4f5")
       }
       transitionRef.current?.skipTransition()
       if (!changed || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -123,11 +120,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
     }
     apply()
-    try {
-      localStorage.setItem("inane-theme", theme)
-    } catch {
-      /* Theme still works when storage is unavailable. */
-    }
     media.addEventListener("change", apply)
     return () => media.removeEventListener("change", apply)
   }, [theme])
@@ -135,31 +127,5 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
     </ThemeContext.Provider>
-  )
-}
-
-export function ThemeControl() {
-  const { theme, setTheme } = useContext(ThemeContext)
-  return (
-    <div className="theme-control" role="group" aria-label="Color theme">
-      {(
-        [
-          { value: "system", Icon: BiDesktop, label: "Use system theme" },
-          { value: "light", Icon: BiSun, label: "Use light theme" },
-          { value: "dark", Icon: BiMoon, label: "Use dark theme" },
-        ] as const
-      ).map(({ value, Icon, label }) => (
-        <button
-          key={value}
-          type="button"
-          onClick={() => setTheme(value)}
-          aria-label={label}
-          title={label}
-          aria-pressed={theme === value}
-        >
-          <Icon aria-hidden="true" />
-        </button>
-      ))}
-    </div>
   )
 }

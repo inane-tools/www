@@ -1,10 +1,7 @@
-import { AppPage, appMeta } from "~/components/sections/app-page"
-import { site } from "~/data/site"
+import { AppPage, appLinks, appMeta } from "~/components/sections/app-page"
 import type { Route } from "./+types/cherry"
 
-export const links: Route.LinksFunction = () => [
-  { rel: "canonical", href: `${site.url}/cherry` },
-]
+export const links: Route.LinksFunction = () => appLinks("cherry")
 export function meta() {
   return appMeta("cherry")
 }

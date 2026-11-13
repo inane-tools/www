@@ -1,189 +1,179 @@
-import { SiteFooter } from "~/components/layout/site-footer"
-import { CherryScreenshot } from "~/components/sections/cherry-screenshot"
+import { SiteFrame } from "~/components/layout/site-nav"
 import { Link } from "react-router"
-import { BiLinkExternal } from "react-icons/bi"
-import { SiteHeader } from "~/components/layout/site-header"
+import { BiArrowBack, BiErrorCircle, BiLinkExternal } from "react-icons/bi"
 import {
   ProjectDownloads,
-  ProjectHeadingActions,
-  ProjectFeatures,
   ProjectFAQ,
 } from "~/components/sections/project-controls"
 import { useRelease } from "~/components/releases"
-import { site } from "~/data/site"
+import { site, type Feature } from "~/data/site"
 import type { AppId } from "~/lib/releases"
+import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
 
-const presentation = {
+// Search and share text for each app page: short "Page · inane.tools" titles, and
+// descriptions near 155 characters, so Google shows them whole.
+const seo = {
   cherry: {
-    subtitle: "YouTube Music desktop client",
-    tagline: "Your music, my way.",
-    screenshot: "/screenshot-compact.webp",
-    width: 2996,
-    height: 1964,
-    alt: "Cherry showing your music library, playlists and playback controls",
-    platforms: "Windows, macOS & Linux",
-    category: "MultimediaApplication",
+    title: "Cherry · YouTube Music player",
+    description:
+      "Cherry is a free, open-source YouTube Music desktop client for Windows, macOS and Linux: playlist folders, lyrics, music videos, themes, Discord and Last.fm.",
+    imageAlt:
+      "Cherry, a YouTube Music desktop client for Windows, macOS and Linux, next to a screenshot of its home screen",
   },
   board: {
-    subtitle: "Freeform boards & journals",
-    tagline: "Room for your ideas.",
-    screenshot: site.board.screenshot,
-    width: 1398,
-    height: 900,
-    alt: "Board with notes, images and media arranged on a freeform canvas",
-    platforms: "Windows · x64",
-    category: "ProductivityApplication",
+    title: "Board · Boards & journaling app",
+    description:
+      "Board is a free, open-source Windows app for freeform boards and journals: notes, tasks, images, GIFs, videos, links and nested boards on an infinite canvas.",
+    imageAlt:
+      "Board, an experimental boards and journaling app for Windows, next to a screenshot of a board",
   },
 }
 
 export function appMeta(project: AppId) {
-  const title =
-    project === "cherry"
-      ? "Cherry | YouTube Music desktop client for Windows, macOS & Linux | inane"
-      : "Board | Freeform boards & journals for Windows | inane"
-  const description = site[project].description
-  const image = `${site.url}${site.ogImage}`
-  return [
-    { title },
-    { name: "description", content: description },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:type", content: "website" },
-    { property: "og:site_name", content: site.name },
-    { property: "og:url", content: `${site.url}/${project}` },
-    { property: "og:image", content: image },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-  ]
+  return pageMeta({
+    ...seo[project],
+    path: `/${project}`,
+    image: `/og/${project}.jpg`,
+  })
+}
+
+export function appLinks(project: AppId) {
+  return [canonical(`/${project}`)]
 }
 
 export function AppPage({ project }: { project: AppId }) {
   const app = site[project]
-  const view = presentation[project]
-  const release = useRelease(project)
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: app.name,
-    url: `${site.url}/${project}`,
-    applicationCategory: view.category,
-    operatingSystem:
-      project === "cherry" ? ["Windows", "macOS", "Linux"] : "Windows",
-    softwareVersion: release.version,
-    description: app.description,
-    image: `${site.url}${view.screenshot}`,
-    downloadUrl: release.url,
-    author: { "@type": "Organization", name: site.maker.name, url: site.url },
-  })
+  const url = `${site.url}/${project}`
+  const structuredData = jsonLd([
+    ...baseGraph(),
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: seo[project].title,
+      description: seo[project].description,
+      isPartOf: { "@id": `${site.url}/#website` },
+      primaryImageOfPage: `${site.url}/og/${project}.jpg`,
+      breadcrumb: { "@id": `${url}#breadcrumb` },
+      inLanguage: "en",
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${url}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: site.domain, item: `${site.url}/` },
+        { "@type": "ListItem", position: 2, name: app.name, item: url },
+      ],
+    },
+  ])
+  const features: Feature[] = app.features
+  const showcase = features.filter((feature) => feature.image)
+  const rest = features.filter((feature) => !feature.image)
   return (
-    <div id="top" className="site-shell">
+    <SiteFrame active={project}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd }}
+        dangerouslySetInnerHTML={{ __html: structuredData }}
       />
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      <main id="main" className="mosaic app-mosaic">
-        <div className="app-mosaic-aside">
-          <SiteHeader card />
+      <div className="app-page page-view page-view-product">
+        <AppBar project={project} />
+        {project === "cherry" && (
           <section
-            className="tile app-about-card"
-            aria-labelledby="about-title"
+            className="app-section app-disclaimer"
+            aria-labelledby="disclaimer-title"
           >
-            <Link to="/" className="back-link">
-              ← All apps
-            </Link>
-            <h2 id="about-title">About {app.name}</h2>
-            {app.about.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
+            <h2 id="disclaimer-title">
+              <BiErrorCircle aria-hidden="true" />
+              Disclaimer
+            </h2>
+            <p>{site.cherry.disclaimer}</p>
           </section>
-          <div className="tile app-questions-card">
-            <ProjectFAQ project={project} heading="h2" />
-          </div>
-          {project === "cherry" && (
-            <section
-              className="tile app-disclaimer-card"
-              aria-labelledby="disclaimer-title"
-            >
-              <h2 id="disclaimer-title">Disclaimer</h2>
-              <p>{site.cherry.disclaimer}</p>
-            </section>
+        )}
+        <div className="app-intro">
+          {app.about.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+
+        <section className="app-section" aria-labelledby="features-title">
+          <h2 id="features-title">Features</h2>
+          {showcase.length > 0 && (
+            <div className="feature-showcase">
+              {showcase.map((feature) => (
+                <article key={feature.title} className="feature-row">
+                  <img
+                    src={feature.image!.src}
+                    alt={feature.image!.alt}
+                    width={1200}
+                    height={750}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div>
+                    <h3>{feature.title}</h3>
+                    <p>{feature.body}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
+          {rest.length > 0 && (
+            <dl className="feature-list">
+              {rest.map((feature) => (
+                <div key={feature.title}>
+                  <dt>{feature.title}</dt>
+                  <dd>{feature.body}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+
+        <div className="app-section app-faq">
+          <ProjectFAQ project={project} heading="h2" />
         </div>
-        <div className="app-mosaic-content">
-          <section
-            className={`app-gallery app-gallery-${project}`}
-            aria-label={`${app.name} screenshot`}
-          >
-            {project === "cherry" ? (
-              <CherryScreenshot className="app-screenshot" />
-            ) : (
-              <a
-                className="app-screenshot"
-                href={view.screenshot}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`View full ${app.name} screenshot (opens in a new tab)`}
-              >
-                <img
-                  src={view.screenshot}
-                  alt={view.alt}
-                  width={view.width}
-                  height={view.height}
-                />
-              </a>
-            )}
-          </section>
-          <section
-            className="product-bottom tile app-download-card"
-            aria-labelledby="app-title"
-          >
-            <div className="product-heading">
-              <img
-                src={`/icons/${project}.webp`}
-                width={44}
-                height={44}
-                alt=""
-              />
-              <div>
-                <h1 id="app-title" className="product-release-title">
-                  {app.name}{" "}
-                  {release.version
-                    .replace(/^v/, "")
-                    .split(".")
-                    .slice(0, 2)
-                    .join(".")}{" "}
-                  <span className="release-codename">{release.codename}</span>
-                </h1>
-                <p className="release-version">{release.version}</p>
-              </div>
-              <ProjectHeadingActions project={project} explore={false} />
-            </div>
-            <p>{app.description}</p>
-            <div className="product-actions">
-              <ProjectDownloads project={project} />
-            </div>
-            <a
-              className="release-link"
-              href={release.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {view.platforms}
-              <span aria-hidden="true"> / </span>Release notes{" "}
-              <BiLinkExternal aria-hidden="true" />
-            </a>
-          </section>
-          <div className="app-feature-mosaic">
-            <ProjectFeatures project={project} heading="h2" hideHeading />
-          </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+
+      </div>
+    </SiteFrame>
+  )
+}
+
+/**
+ * The app page's top bar, condensed and sticky: back to the app's view on the
+ * home page, the app's name and release, and its downloads.
+ */
+function AppBar({ project }: { project: AppId }) {
+  const app = site[project]
+  const release = useRelease(project)
+  const version = release.version
+    .replace(/^v/, "")
+    .split(".")
+    .slice(0, 2)
+    .join(".")
+  return (
+    <header className="app-bar">
+      <Link
+        to={`/#${project}`}
+        viewTransition
+        className="app-bar-back"
+        aria-label={`Back to ${app.name} on the home page`}
+        title="Back"
+      >
+        <BiArrowBack aria-hidden="true" />
+      </Link>
+      <img src={`/icons/${project}.webp`} alt="" width={40} height={40} />
+      <div className="app-bar-title">
+        <h1>
+          {app.name} {version}{" "}
+          <span className="release-codename">{release.codename}</span>
+        </h1>
+        <a href={release.url} target="_blank" rel="noreferrer">
+          {release.version} release notes <BiLinkExternal aria-hidden="true" />
+        </a>
+      </div>
+      <div className="app-bar-actions">
+        <ProjectDownloads project={project} />
+      </div>
+    </header>
   )
 }

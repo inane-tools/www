@@ -1,287 +1,183 @@
-import { SiteFooter } from "~/components/layout/site-footer"
-import { CherryScreenshot } from "~/components/sections/cherry-screenshot"
-import { FaBluesky } from "react-icons/fa6"
-import type { Release } from "~/lib/releases"
-import { useRelease } from "~/components/releases"
-import { Link } from "react-router"
-import { SiteHeader } from "~/components/layout/site-header"
-import { BiLinkExternal } from "react-icons/bi"
-import { GitHubIcon } from "~/components/icons/github-icon"
-import { XIcon } from "~/components/icons/x-icon"
+import { useEffect, useState } from "react"
+import { Link, useLocation } from "react-router"
+import { BiChevronDown } from "react-icons/bi"
 import {
-  ProjectDownloads,
-  ProjectHeadingActions,
-} from "~/components/sections/project-controls"
+  SiteFrame,
+  SocialLinks,
+  setNavDirection,
+  useHomeView,
+  type View,
+} from "~/components/layout/site-nav"
+import { AppHero } from "~/components/sections/app-hero"
 import { site } from "~/data/site"
+import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
 import type { Route } from "./+types/home"
 
-function structuredData(cherryRelease: Release, boardRelease: Release) {
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${site.url}/#organization`,
-        name: site.maker.name,
-        url: site.url,
-        logo: `${site.url}/inane.svg`,
-        sameAs: [site.maker.href, site.maker.x, site.maker.bluesky],
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${site.url}/#website`,
-        url: site.url,
-        name: site.name,
-        description: site.description,
-        publisher: { "@id": `${site.url}/#organization` },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${site.url}/#cherry`,
-        name: site.cherry.name,
-        applicationCategory: "MultimediaApplication",
-        applicationSubCategory: "Music player",
-        operatingSystem: ["Windows", "macOS", "Linux"],
-        softwareVersion: cherryRelease.version,
-        description: site.cherry.description,
-        url: `${site.url}/cherry`,
-        image: `${site.url}/screenshot.webp`,
-        downloadUrl: cherryRelease.url,
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        author: { "@id": `${site.url}/#organization` },
-        publisher: { "@id": `${site.url}/#organization` },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${site.url}/#board`,
-        name: site.board.name,
-        softwareVersion: boardRelease.version,
-        downloadUrl: boardRelease.url,
-        applicationCategory: "ProductivityApplication",
-        operatingSystem: "Windows",
-        description: site.board.description,
-        url: `${site.url}/board`,
-        image: `${site.url}${site.board.screenshot}`,
-        author: { "@id": `${site.url}/#organization` },
-        publisher: { "@id": `${site.url}/#organization` },
-      },
-    ],
+const TITLE = "inane.tools · Cherry and Board"
+const DESCRIPTION =
+  "A one-person software and design outfit making Cherry, a YouTube Music desktop client for Windows, macOS and Linux, and Board, a boards and journaling app."
+
+export function meta() {
+  return pageMeta({
+    title: TITLE,
+    description: DESCRIPTION,
+    path: "/",
+    image: "/og/home.jpg",
+    imageAlt:
+      "The inane.tools blossom above the line: fully automated selfish and hedonistic software development",
   })
 }
 
-export function meta() {
-  const title = `${site.domain} | Cherry, a YouTube Music desktop client`
-  const description =
-    "Cherry, a custom YouTube Music player for Windows, macOS and Linux, and Board, a Windows app for freeform boards and journals. Built by inane.tools."
-  const image = `${site.url}${site.ogImage}`
-  return [
-    { title },
-    { name: "description", content: description },
-    { name: "author", content: site.maker.name },
-    { name: "application-name", content: site.name },
-    {
-      name: "robots",
-      content:
-        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-    },
-    { property: "og:type", content: "website" },
-    { property: "og:site_name", content: site.name },
-    { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:url", content: site.url },
-    { property: "og:locale", content: "en_US" },
-    { property: "og:image", content: image },
-    { property: "og:image:type", content: "image/jpeg" },
-    { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: title },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:site", content: "@inanetools" },
-    { name: "twitter:creator", content: "@inanetools" },
-    { name: "twitter:title", content: title },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: image },
-    { name: "twitter:image:alt", content: title },
-  ]
-}
+export const links: Route.LinksFunction = () => [canonical("/")]
 
-export const links: Route.LinksFunction = () => [
-  { rel: "canonical", href: site.url },
-]
+const structuredData = jsonLd([
+  ...baseGraph(),
+  {
+    "@type": "WebPage",
+    "@id": `${site.url}/#webpage`,
+    url: `${site.url}/`,
+    name: TITLE,
+    description: DESCRIPTION,
+    isPartOf: { "@id": `${site.url}/#website` },
+    about: { "@id": `${site.url}/#organization` },
+    primaryImageOfPage: `${site.url}/og/home.jpg`,
+    inLanguage: "en",
+  },
+])
 
 export default function Home() {
-  const cherryRelease = useRelease("cherry")
-  const boardRelease = useRelease("board")
+  const view = useHomeView()
+  const { hash } = useLocation()
+  // A new view starts at the top, like a new page; /#about lands on About.
+  useEffect(() => {
+    if (view === "welcome" && hash === "#about")
+      document.getElementById("about")?.scrollIntoView()
+    else window.scrollTo({ top: 0 })
+  }, [view, hash])
   return (
-    <div id="top" className="site-shell">
+    <SiteFrame active={view} corner={view === "welcome"}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: structuredData(cherryRelease, boardRelease),
-        }}
+        dangerouslySetInnerHTML={{ __html: structuredData }}
       />
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
+      {view === "welcome" && <WelcomeView />}
+      {view === "cherry" && <AppView project="cherry" />}
+      {view === "board" && <AppView project="board" />}
+    </SiteFrame>
+  )
+}
 
-      <main id="main" className="mosaic home-mosaic">
-        <div className="mosaic-aside">
-          <SiteHeader card />
-          <section className="mosaic-intro tile" aria-labelledby="intro-title">
-            <h1 id="intro-title">Who are you?</h1>
-            <p>
-              inane is an independent software and design outfit run by one
-              person. I make tools for particular needs and preferences.
-            </p>
-            <p>You’ll either love inane.tools or hate it.</p>
-          </section>
-          <section className="mosaic-intro tile" aria-labelledby="story-title">
-            <h2 id="story-title">How did we get here?</h2>
-            <p>
-              inane.tools started with{" "}
-              <Link to="/cherry" className="story-app-link">
-                Cherry
-              </Link>
-              . I didn’t like how YouTube Music looked or felt to use, and I
-              couldn’t find an alternative I liked. So I made my own.
-            </p>
-          </section>
-
-          <section className="mosaic-links" aria-label="Social links">
-            <a
-              href={site.maker.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="inane on GitHub"
-              title="GitHub"
-            >
-              <GitHubIcon className="size-8" aria-hidden="true" />
-            </a>
-            <a
-              href={site.maker.x}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="inane on X"
-              title="X"
-            >
-              <XIcon className="size-8" aria-hidden="true" />
-            </a>
-            <a
-              href={site.maker.bluesky}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="inane.tools on Bluesky"
-              title="Bluesky"
-            >
-              <FaBluesky className="size-8" aria-hidden="true" />
-            </a>
-          </section>
+/**
+ * Welcome fills the first screen with its text in the bottom-right corner; About
+ * waits one screen below, with a cue that points to it and fades once you scroll.
+ */
+function WelcomeView() {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    // Hidden once About starts coming into view (not on raw scroll distance:
+    // snapping can leave the page a little below zero at the top).
+    const update = () => {
+      const about = document.getElementById("about")
+      if (about)
+        setScrolled(
+          about.getBoundingClientRect().top < window.innerHeight - 120
+        )
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [])
+  return (
+    <div className="home-screens page-view page-view-welcome">
+      <section
+        className="screen"
+        data-scroll-section
+        aria-labelledby="welcome-title"
+      >
+        <div className="screen-content">
+          <img src="/inane-mark.webp" alt="" width={64} height={59} />
+          <h1 id="welcome-title">
+            fully automated selfish and hedonistic software development
+          </h1>
+          <p>You’ll either love inane.tools, or hate them.</p>
         </div>
-        <div className="mosaic-apps">
-          <section
-            id="cherry"
-            className="mosaic-cherry product"
-            aria-labelledby="cherry-title"
-          >
-            <ProjectPreview project="cherry" />
-            <div className="product-bottom tile">
-              <div className="product-heading">
-                <img src="/icons/cherry.webp" alt="" width={48} height={48} />
-                <div>
-                  <h2 id="cherry-title" className="product-release-title">
-                    <Link to="/cherry">
-                      {site.cherry.name} {majorMinor(cherryRelease.version)}{" "}
-                      <span className="release-codename">
-                        {cherryRelease.codename}
-                      </span>
-                    </Link>
-                  </h2>
-                  <p className="release-version">{cherryRelease.version}</p>
-                </div>
-                <ProjectHeadingActions project="cherry" />
-              </div>
-
-              <p>{site.cherry.description}</p>
-              <div className="product-actions">
-                <ProjectDownloads project="cherry" />
-              </div>
-              <ReleaseLink project="cherry" />
-            </div>
-          </section>
-
-          <section
-            id="board"
-            className="mosaic-board product tile"
-            aria-labelledby="board-title"
-          >
-            <ProjectPreview project="board" />
-            <div className="product-bottom tile">
-              <div className="product-heading">
-                <img src="/icons/board.webp" alt="" width={48} height={48} />
-                <div>
-                  <h2 id="board-title" className="product-release-title">
-                    <Link to="/board">
-                      {site.board.name} {majorMinor(boardRelease.version)}{" "}
-                      <span className="release-codename">
-                        {boardRelease.codename}
-                      </span>
-                    </Link>
-                  </h2>
-                  <p className="release-version">{boardRelease.version}</p>
-                </div>
-                <ProjectHeadingActions project="board" />
-              </div>
-
-              <p>{site.board.description}</p>
-              <div className="product-actions">
-                <ProjectDownloads project="board" />
-              </div>
-              <ReleaseLink project="board" />
-            </div>
-          </section>
+        <a
+          href="#about"
+          className="scroll-cue"
+          aria-label="About"
+          data-hidden={scrolled || undefined}
+          tabIndex={scrolled ? -1 : undefined}
+          onClick={(event) => {
+            event.preventDefault()
+            document
+              .getElementById("about")
+              ?.scrollIntoView({ behavior: "smooth" })
+          }}
+        >
+          <BiChevronDown aria-hidden="true" />
+        </a>
+      </section>
+      <section
+        id="about"
+        className="screen"
+        data-scroll-section
+        aria-labelledby="intro-title"
+      >
+        <div className="screen-content">
+          <h2 id="intro-title">Who, What, Why?</h2>
+          <p>
+            inane is an independent software and design outfit run by one
+            person, building and designing apps and tools to fit particular
+            needs and preferences.
+          </p>
+          <p>
+            It started with{" "}
+            <ViewLink from="welcome" to="cherry">
+              Cherry
+            </ViewLink>
+            : I didn’t like how YouTube Music looked or felt to use, and I
+            couldn’t find an alternative I liked, so I made my own.{" "}
+            <ViewLink from="welcome" to="board">
+              Board
+            </ViewLink>{" "}
+            followed, for freeform boards and journals.
+          </p>
+          <SocialLinks />
         </div>
-      </main>
-
-      <SiteFooter />
+      </section>
     </div>
   )
 }
 
-function ReleaseLink({ project }: { project: "cherry" | "board" }) {
-  const release = useRelease(project)
+/** An in-text link to another home view, with the same page transition. */
+function ViewLink({
+  from,
+  to,
+  children,
+}: {
+  from: View
+  to: View
+  children: React.ReactNode
+}) {
   return (
-    <a
-      className="release-link"
-      href={release.url}
-      target="_blank"
-      rel="noreferrer"
+    <Link
+      to={`/#${to}`}
+      preventScrollReset
+      viewTransition
+      onClick={() => setNavDirection(from, to)}
     >
-      {project === "cherry" ? "Windows, macOS & Linux" : "Windows · x64"}
-      <span aria-hidden="true"> / </span>Release notes{" "}
-      <BiLinkExternal aria-hidden="true" />
-    </a>
+      {children}
+    </Link>
   )
 }
 
-function ProjectPreview({ project }: { project: "cherry" | "board" }) {
-  if (project === "cherry")
-    return <CherryScreenshot className="product-preview" />
-  const src = site.board.screenshot
-  const alt = "Board with notes, images and media arranged on a freeform canvas"
+function AppView({ project }: { project: "cherry" | "board" }) {
   return (
-    <a
-      className="product-preview"
-      href={src}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`View full ${site[project].name} screenshot (opens in a new tab)`}
-    >
-      <img src={src} alt={alt} width={1398} height={900} />
-    </a>
+    <AppHero
+      project={project}
+      learnMore
+      titleId={`${project}-title`}
+      className={`page-view page-view-${project}`}
+    />
   )
-}
-
-function majorMinor(version: string) {
-  return version.replace(/^v/, "").split(".").slice(0, 2).join(".")
 }

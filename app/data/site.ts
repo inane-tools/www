@@ -19,16 +19,8 @@ export type Feature = {
     | "integrations"
   title: string
   body: string
-}
-
-export type Project = {
-  id: string
-  name: string
-  tagline: string
-  description: string
-  icon: string
-  repo: string
-  href: string
+  /** A cropped screenshot shown beside the feature (1200 × 750). */
+  image?: { src: string; alt: string }
 }
 
 export const site = {
@@ -38,36 +30,14 @@ export const site = {
     "inane makes Cherry, a YouTube Music desktop client for Windows, macOS and Linux, and Board, a Windows app for freeform boards and journals.",
 
   url: "https://inane.tools",
-  ogImage: "/og-inane.jpg",
 
   maker: {
     name: "inane",
     href: "https://github.com/inane-tools",
     x: "https://x.com/inanetools",
     bluesky: "https://bsky.app/profile/inane.tools",
+    youtube: "https://www.youtube.com/@inanetools",
   },
-
-  nav: [
-    { label: "Cherry", href: "#cherry" },
-    { label: "Board", href: "#board" },
-  ] satisfies { label: string; href: string }[],
-
-  about: {
-    body: "inane tools built to fit a specific need, want or just from frustration with other tools - inane tools built by ai, with instructions from a person - inane.tools",
-  },
-
-  projects: [
-    {
-      id: "cherry",
-      name: "Cherry",
-      tagline: "Your music, my way",
-      description:
-        "A simple YouTube Music desktop app with a nice user experience, less features, but nicer for actual listening.",
-      icon: "/icons/cherry.webp",
-      repo: "https://github.com/inane-tools/cherry",
-      href: "#cherry",
-    },
-  ] satisfies Project[],
 
   board: {
     name: "Board",
@@ -79,7 +49,7 @@ export const site = {
         "https://github.com/inane-tools/board/releases/download/v1.0.0/Board_1.0.0_x64-setup.exe",
     },
     description:
-      "A Windows app for freeform boards and journals. Collect your ideas, files and inspiration in one place.",
+      "An experimental boards & journaling app. A smörgåsbord for storing all your things.",
     screenshot: "/board-screenshot.webp",
     repo: "https://github.com/inane-tools/board",
     about: [
@@ -127,7 +97,7 @@ export const site = {
       {
         question: "Who is building Board?",
         answer:
-          "inane.tools, with AI assistance from DeepSeek on the initial app and Codex on development, fixes and interface refinements.",
+          "inane.tools, with LLMs working from my ideas, design and feedback. DeepSeek helped with the initial app; Codex with the repository migration, code review, data-safety fixes, tests and interface refinements. Its interface comes from Cherry.",
       },
       {
         question: "Which platforms are supported?",
@@ -150,14 +120,14 @@ export const site = {
   cherry: {
     name: "Cherry",
     description:
-      "A YouTube Music desktop client for Windows, macOS and Linux. Your music, my way.",
+      "A YouTube Music desktop client. Your music, my way.",
 
     about: [
       "Cherry is a YouTube Music desktop client, it features a completely custom frontend that speaks directly to YouTube Music's internal Innertube API, Cherry uses the same endpoints that the official YouTube Music Web app does.",
       "Cherry 2.0 uses Electron + Chromium, Svelte 5, TypeScript and Tailwind v4, bringing the same renderer to Windows, macOS and Linux.",
     ],
-    version: "v2.0.2",
-    codename: "Furano",
+    version: "v2.3.1",
+    codename: "Nayoro",
     disclaimer:
       "Cherry is an unofficial client and is not affiliated with, endorsed by, or associated with YouTube, Google or YouTube Music. All trademarks and content belong to their respective owners. To use Cherry, you need your own YouTube account. You are responsible for how you use it and for any consequences, including any effect on your account. The software is provided as is, without warranty of any kind.",
 
@@ -165,15 +135,15 @@ export const site = {
     releases: "https://github.com/inane-tools/cherry/releases/latest",
     downloads: {
       macArm64:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-mac-arm64.dmg",
+        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-mac-arm64.dmg",
       macIntel:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-mac-x64.dmg",
+        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-mac-x64.dmg",
       windows:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-Setup-2.0.2-x64.exe",
+        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-Setup-2.3.1-x64.exe",
       flatpak:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-x86_64.flatpak",
+        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-x86_64.flatpak",
       appimage:
-        "https://github.com/inane-tools/cherry/releases/download/v2.0.2/Cherry-2.0.2-x86_64.AppImage",
+        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-x86_64.AppImage",
     },
 
     features: [
@@ -181,26 +151,46 @@ export const site = {
         icon: "sidebar",
         title: "Your library",
         body: "Organise playlists in folders, pin your favourites, and create or edit playlists with custom covers.",
+        image: {
+          src: "/features/cherry-library.webp",
+          alt: "A playlist in Cherry with its cover grid, play and shuffle buttons and track list",
+        },
       },
       {
         icon: "player",
         title: "Player & lyrics",
         body: "Go fullscreen with artwork, lyrics or music videos up to 1080p. Start a mix from any song.",
+        image: {
+          src: "/features/cherry-player.webp",
+          alt: "A music video playing fullscreen in Cherry with the song title and playback controls",
+        },
       },
       {
         icon: "queue",
         title: "Search & queue",
         body: "Search the catalogue or paste a YouTube link. Drag tracks to reorder your queue and remove what you don’t want.",
+        image: {
+          src: "/features/cherry-search.webp",
+          alt: "Cherry search results for a song, filtered by songs, artists, albums and playlists",
+        },
       },
       {
         icon: "themes",
         title: "Light & dark themes",
         body: "Follow your system theme or choose your own, with artwork colours, custom accents and tinted surfaces.",
+        image: {
+          src: "/features/cherry-themes.webp",
+          alt: "Cherry appearance settings with system, light and dark themes, accent colours and surfaces",
+        },
       },
       {
         icon: "media",
         title: "Desktop controls",
         body: "Use media keys, keyboard shortcuts and tray controls. Set a sleep timer for when you want playback to stop.",
+        image: {
+          src: "/features/cherry-controls.webp",
+          alt: "Cherry keyboard shortcut settings for playback, seeking, volume and search",
+        },
       },
       {
         icon: "signin",
@@ -211,6 +201,10 @@ export const site = {
         icon: "integrations",
         title: "Discord & Last.fm",
         body: "Share what’s playing on Discord and scrobble your listening to Last.fm.",
+        image: {
+          src: "/features/cherry-integrations.webp",
+          alt: "Cherry integration settings for Discord status and Last.fm scrobbling",
+        },
       },
       {
         icon: "integrations",
@@ -228,7 +222,7 @@ export const site = {
       {
         question: "How do I move from Cherry 1.x?",
         answer:
-          "Keep the old Cherry installed until migration is finished. Close it, install 2.0, accept the welcome-screen disclaimer and choose Migrate from 1.x. Check your imported settings, pins, folders and sign-ins, then uninstall the old Cherry if you want. Tauri 1.x cannot automatically update to 2.0.",
+          "Keep the old Cherry installed until migration is finished. Close it, install the current version, accept the welcome-screen disclaimer and choose Migrate from 1.x. Check your imported settings, pins, folders and sign-ins, then uninstall the old Cherry if you want. Cherry 1.x was a Tauri app and can't update itself to 2.x.",
       },
       {
         question: "Why does Cherry exist?",
@@ -238,17 +232,7 @@ export const site = {
       {
         question: "Who built Cherry?",
         answer:
-          "Cherry was built with DeepSeek and Codex, working from my ideas and feedback. The icon is my own work in Figma.",
-      },
-      {
-        question: "Is Cherry affiliated with YouTube or Google?",
-        answer:
-          "No. It's an unofficial client and isn't endorsed by or affiliated with YouTube or Google.",
-      },
-      {
-        question: "Is Cherry free?",
-        answer:
-          "Yes. It's a personal project. Grab it from GitHub and use it however you like.",
+          "Cherry is developed with LLMs, working from my ideas, design and feedback. DeepSeek generated much of the original code through 1.4, Codex contributed from 1.4.2 to 2.2, and Claude Code has contributed since 2.2.1. jannuary's fork added a code audit, tests, keyboard shortcuts, the sleep timer and the repeat button. The icon is my own work in Figma.",
       },
       {
         question: "Do I need a YouTube Music account?",
