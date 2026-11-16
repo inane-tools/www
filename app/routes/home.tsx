@@ -9,13 +9,13 @@ import {
   type View,
 } from "~/components/layout/site-nav"
 import { AppHero } from "~/components/sections/app-hero"
-import { site } from "~/data/site"
+import { site, type Project } from "~/data/site"
 import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
 import type { Route } from "./+types/home"
 
-const TITLE = "inane.tools · Cherry and Board"
+const TITLE = "inane.tools · Cherry, Fuji and Board"
 const DESCRIPTION =
-  "A one-person software and design outfit making Cherry, a YouTube Music desktop client for Windows, macOS and Linux, and Board, a boards and journaling app."
+  "A one-person software and design outfit making Cherry, a YouTube Music desktop client, Fuji, an iCloud Photos client, and Board, for boards and journals."
 
 export function meta() {
   return pageMeta({
@@ -62,6 +62,7 @@ export default function Home() {
       />
       {view === "welcome" && <WelcomeView />}
       {view === "cherry" && <AppView project="cherry" />}
+      {view === "fuji" && <AppView project="fuji" />}
       {view === "board" && <AppView project="board" />}
     </SiteFrame>
   )
@@ -140,7 +141,11 @@ function WelcomeView() {
             <ViewLink from="welcome" to="board">
               Board
             </ViewLink>{" "}
-            followed, for freeform boards and journals.
+            followed, for freeform boards and journals, and{" "}
+            <ViewLink from="welcome" to="fuji">
+              Fuji
+            </ViewLink>
+            , for iCloud Photos on Windows and Linux, is on its way.
           </p>
           <SocialLinks />
         </div>
@@ -171,7 +176,7 @@ function ViewLink({
   )
 }
 
-function AppView({ project }: { project: "cherry" | "board" }) {
+function AppView({ project }: { project: Project }) {
   return (
     <AppHero
       project={project}

@@ -1,6 +1,7 @@
 // Builds the social share images (Open Graph / Twitter cards), 1200 × 630 JPEGs:
 //   public/og/home.jpg    the glass blossom over the home page backdrop
 //   public/og/cherry.jpg  Cherry's icon, name and description beside its screenshot
+//   public/og/fuji.jpg    the same for Fuji
 //   public/og/board.jpg   the same for Board
 // All three sit on a frame of the Lumen backdrop (scripts/assets/backdrop-still.png,
 // from `node scripts/build-backdrop.mjs … --still 30`), as on the site.
@@ -182,6 +183,14 @@ await app("cherry", {
   description: "A YouTube Music desktop client. Your music, my way.",
   platforms: "Windows · macOS · Linux",
   shot: "public/screenshot-compact.webp",
+  shotWidth: 980,
+})
+await app("fuji", {
+  icon: "public/icons/fuji.png",
+  title: "Fuji",
+  description: "A fast, native iCloud Photos client.",
+  platforms: "Windows · Linux · Upcoming",
+  shot: "public/fuji-dark.webp",
   shotWidth: 980,
 })
 await app("board", {

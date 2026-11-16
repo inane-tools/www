@@ -331,6 +331,30 @@ button:focus-visible {
 .release-codename {
   color: var(--release-codename);
 }
+/* An unreleased app's tag beside its name (Fuji), in place of a version. */
+.upcoming-tag {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--release-codename) 16%, transparent);
+  color: var(--release-codename);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  vertical-align: 0.25em;
+}
+/* Feature screenshots with a dark version follow the theme. */
+img.themed-dark {
+  display: none;
+}
+.dark img.themed-light {
+  display: none;
+}
+.dark img.themed-dark {
+  display: block;
+}
 
 .download-note {
   order: 1;
@@ -944,6 +968,9 @@ body {
 .page-view-cherry {
   view-transition-name: page-cherry;
 }
+.page-view-fuji {
+  view-transition-name: page-fuji;
+}
 .page-view-board {
   view-transition-name: page-board;
 }
@@ -1037,8 +1064,29 @@ body {
 .app-view-cherry {
   --view-w: calc(var(--shot-h) * 2772 / 1740);
 }
-.app-view-board {
+.app-view-board,
+.app-view-fuji {
   --view-w: calc(var(--shot-h) * 2772 / 1740);
+}
+/* Fuji's library: the capture for the current theme, as wide as Cherry's window.
+   Its capture is a little taller than Cherry's frame, so the bottom (more photo
+   rows) is cropped to fit. */
+.fuji-preview {
+  aspect-ratio: 2772 / 1740;
+}
+.app-view .fuji-preview img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.app-view .fuji-preview.themed-dark {
+  display: none;
+}
+.dark .app-view .fuji-preview.themed-light {
+  display: none;
+}
+.dark .app-view .fuji-preview.themed-dark {
+  display: flex;
 }
 .board-preview {
   aspect-ratio: 2772 / 1740;
@@ -1264,7 +1312,7 @@ body {
   }
 }
 
-/* Cherry's disclaimer: an amber card at the top of the page, under the bar. */
+/* An app's disclaimer (Cherry's, Fuji's): an amber card at the top of the page, under the bar. */
 .app-disclaimer {
   --amber-bg: #fef3c7;
   --amber-title: #92400e;
@@ -1479,7 +1527,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.app-bar-title a {
+.app-bar-title > :is(a, span) {
   display: flex;
   max-width: 100%;
   white-space: nowrap;

@@ -1,7 +1,7 @@
 # inane website
 
-The site for **inane**, a one-person software outfit, featuring **Cherry** and
-**Board**. A home page with Welcome, Cherry and Board views plus a page per app, built with React + React Router (SPA
+The site for **inane**, a one-person software outfit, featuring **Cherry**,
+**Fuji** (upcoming) and **Board**. A home page with Welcome, Cherry, Fuji and Board views plus a page per app, built with React + React Router (SPA
 mode) + Tailwind v4 + shadcn/ui. Neutral light/dark surfaces and self-hosted Gabarito
 follow the design reference in `../dotmd/ui-design-guidelines.md`.
 
@@ -30,12 +30,12 @@ latest stable GitHub release. See “Release updates” below.
 
 Every page uses `SiteFrame` (`app/components/layout/site-nav.tsx`): a Cherry-style
 column of icons with no background along the left edge: the blossom mark (home) at
-the top, Cherry and Board at the bottom. A small caret points at the current page,
+the top, Cherry, Fuji and Board at the bottom. A small caret points at the current page,
 and each item's label slides out beside it on hover or keyboard focus. Switching
 pages plays a faux scroll (a view transition: the old page slides out and the new
 one in, upward or downward by nav order). Every page sits on the Lumen backdrop.
 Below 768px the same rail becomes a dock along the bottom: the blossom on the left,
-Cherry and Board on the right, a caret under the current page and a wash fading up
+Cherry, Fuji and Board on the right, a caret under the current page and a wash fading up
 behind it.
 
 For iOS Safari the viewport uses `viewport-fit=cover`, and the rail, dock and
@@ -45,18 +45,21 @@ so it doesn't resize as Safari's toolbars collapse, and the rail's hover labels
 only appear with a real pointer (on iPad, `:hover` sticks after a tap).
 
 The home page (`app/routes/home.tsx`) shows one view at a time, chosen by the URL
-hash: `/` is Welcome, and `/#cherry` and `/#board` switch to the apps, so views can
+hash: `/` is Welcome, and `/#cherry`, `/#fuji` and `/#board` switch to the apps, so views can
 be linked and Back/Forward move between them. The prerendered page is Welcome.
 Welcome is two screens with their text in the bottom-right corner: the welcome
 text, then About (with GitHub, X, Bluesky and YouTube icons) one screen below. An
 "About" cue at the bottom of the first screen scrolls down and fades once About comes
-into view; `/#about` opens on that section. The full product pages stay at `/cherry`
-and `/board`, with their app marked in the sidebar.
+into view; `/#about` opens on that section. The full product pages stay at `/cherry`,
+`/fuji` and `/board`, with their app marked in the sidebar.
 
 `app/components/sections/app-hero.tsx` is the screenshot-plus-info hero of the home
-app views; both apps' screenshots use
-Cherry's window shape (Board's is centred with a thin strip on each side), so the
-heroes are the same size. `project-controls.tsx` holds the download buttons
+app views; every app's screenshot uses
+Cherry's window shape (Board's is centred with a thin strip on each side; Fuji's fills the width with its bottom cropped), so the
+heroes are the same size. Fuji isn't released yet (`upcoming` in `site.ts`): it shows
+an "Upcoming" tag instead of a version, no downloads and no GitHub links (its
+repository isn't public yet; add `repo` to it in `site.ts` once it is), and
+fetches no release. `project-controls.tsx` holds the download buttons
 (the main download, Other, then GitHub) and the FAQ. Screenshots link to their full-size images.
 App details and bundled fallback downloads live in `app/data/site.ts`; the
 home page's short introductory copy lives in `home.tsx`.
@@ -70,7 +73,7 @@ Assets in `public/`:
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`: favicons built from the mark
   by `npm run icons`; `inane-favicon.svg` is the same mark at the old favicon URL
 - `backdrop/dark.html`, `backdrop/light.html`: the home page's Lumen backdrop
-- `og/home.jpg`, `og/cherry.jpg`, `og/board.jpg`: share cards (1200×630), built by
+- `og/home.jpg`, `og/cherry.jpg`, `og/fuji.jpg`, `og/board.jpg`: share cards (1200×630), built by
   `npm run og` from a backdrop frame (`scripts/assets/backdrop-still.png`) and the
   glass blossom (`scripts/assets/inane-mark-glass.png`)
 - `logo.png` (512 px, the search logo), `icon-192.png`, `icon-512.png` and
@@ -130,18 +133,21 @@ npx shadcn@latest add <component>
 
 ## App pages
 
-Cherry lives at `/cherry` (`app/routes/cherry.tsx`) and Board at `/board`. Each
+Cherry lives at `/cherry` (`app/routes/cherry.tsx`), Fuji at `/fuji` and Board at `/board`. Each
 page opens with a condensed sticky bar (a back button to the app's home view, the
 name and release, and the downloads; lined up with the rail's top icon; on phones it sits just above the dock,
 within thumb reach) and the
-app's about text as the lead (after Cherry's disclaimer, a solid amber card),
+app's about text as the lead (after Cherry's and Fuji's disclaimers, a solid amber card),
 then plain sections in one column: features, the
 FAQ. Features with an
 `image` in `site.ts` get a row with a cropped screenshot, alternating sides; the
 rest are a short ruled list. Cherry's feature images are 1200 × 750 WebP crops in
-`public/features/`, cut from the full app screenshots (dark theme).
+`public/features/`, cut from the full app screenshots (dark theme). Fuji's icon,
+library screenshots (light and dark, following the site's theme) and feature crops
+are imported from its repository by `node scripts/import-fuji.mjs [../fuji]`; a
+feature image with a `dark` version swaps with the theme.
 
-`react-router.config.ts` prerenders `/`, `/cherry`, `/board` and `/404` into static
+`react-router.config.ts` prerenders `/`, `/cherry`, `/fuji`, `/board` and `/404` into static
 HTML for the Cloudflare deployment.
 
 ## Search and sharing

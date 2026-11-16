@@ -8,11 +8,12 @@ import { LumenBackdrop } from "~/components/layout/lumen-backdrop"
 import { useRelease } from "~/components/releases"
 import { site } from "~/data/site"
 
-export type View = "welcome" | "cherry" | "board"
-const VIEWS: View[] = ["welcome", "cherry", "board"]
+export type View = "welcome" | "cherry" | "fuji" | "board"
+const VIEWS: View[] = ["welcome", "cherry", "fuji", "board"]
 const LABELS: Record<View, string> = {
   welcome: "Welcome",
   cherry: "Cherry",
+  fuji: "Fuji",
   board: "Board",
 }
 
@@ -113,6 +114,7 @@ function NavRow({ view, current }: { view: View; current: View | null }) {
       <span className="sidebar-row-text">
         <span className="sidebar-row-title">{LABELS[view]}</span>
         {(view === "cherry" || view === "board") && <ReleaseLine app={view} />}
+        {view === "fuji" && <span className="sidebar-row-meta">Upcoming</span>}
       </span>
     </Link>
   )

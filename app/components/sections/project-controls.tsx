@@ -14,9 +14,8 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion"
 import { useRelease } from "~/components/releases"
-import { site } from "~/data/site"
-
-type Project = "cherry" | "board"
+import { site, type Project } from "~/data/site"
+import type { AppId } from "~/lib/releases"
 
 function DownloadMenu({
   label,
@@ -64,7 +63,7 @@ function DownloadMenu({
   )
 }
 
-export function ProjectDownloads({ project }: { project: Project }) {
+export function ProjectDownloads({ project }: { project: AppId }) {
   const { downloads, url } = useRelease(project)
   const [platform, setPlatform] = useState<Platform>("unknown")
   useEffect(() => {
@@ -211,13 +210,16 @@ export function ProjectFAQ({
         <Heading id={`${project}-faq`}>
           Frequently asked
         </Heading>
-        <p>
-          Something missing?{" "}
-          <a href={`${data.repo}/issues`} target="_blank" rel="noreferrer">
-            Ask on GitHub
-          </a>
-          .
-        </p>
+        {/* Only apps with a public repository (not Fuji yet). */}
+        {"repo" in data && (
+          <p>
+            Something missing?{" "}
+            <a href={`${data.repo}/issues`} target="_blank" rel="noreferrer">
+              Ask on GitHub
+            </a>
+            .
+          </p>
+        )}
       </div>
       <Accordion type="single" collapsible className="faq-list">
         {data.faq.map((item, index) => (

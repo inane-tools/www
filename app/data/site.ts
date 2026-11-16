@@ -19,15 +19,20 @@ export type Feature = {
     | "integrations"
   title: string
   body: string
-  /** A cropped screenshot shown beside the feature (1200 × 750). */
-  image?: { src: string; alt: string }
+  /** A cropped screenshot shown beside the feature (1200 × 750), with an
+   *  optional dark-mode version shown in the dark theme. */
+  image?: { src: string; dark?: string; alt: string }
 }
+
+/** Every app, in nav order. */
+export const APPS = ["cherry", "fuji", "board"] as const
+export type Project = (typeof APPS)[number]
 
 export const site = {
   name: "inane",
   domain: "inane.tools",
   description:
-    "inane makes Cherry, a YouTube Music desktop client for Windows, macOS and Linux, and Board, a Windows app for freeform boards and journals.",
+    "inane makes Cherry, a YouTube Music desktop client for Windows, macOS and Linux, Board, a Windows app for freeform boards and journals, and Fuji, an upcoming iCloud Photos client.",
 
   url: "https://inane.tools",
 
@@ -37,6 +42,92 @@ export const site = {
     x: "https://x.com/inanetools",
     bluesky: "https://bsky.app/profile/inane.tools",
     youtube: "https://www.youtube.com/@inanetools",
+  },
+
+  fuji: {
+    name: "Fuji",
+    /** Not released yet: no version, downloads or links to its repository,
+     *  which isn't public yet. Add `repo` here once it is. */
+    upcoming: true,
+    description:
+      "A fast, native iCloud Photos client for Windows and Linux. Your library, without a Mac.",
+    platforms: "Windows & Linux",
+    screenshots: { light: "/fuji-light.webp", dark: "/fuji-dark.webp" },
+    about: [
+      "Apple makes Photos only for its own platforms. On Windows the official option, iCloud for Windows, syncs a folder; Linux has nothing. Fuji is a real photo library app instead: browse, search, view, play, download and upload your iCloud library, without a Mac.",
+      "Fuji is written in Rust with GPUI, the UI framework behind the Zed editor. It's still in development and not released yet.",
+    ],
+    disclaimer:
+      "Fuji is an unofficial client and is not affiliated with, endorsed by, or associated with Apple Inc. Apple, iCloud, iCloud Photos and iPhone are trademarks of Apple Inc. Fuji signs in with your own Apple Account and talks to Apple's services the way icloud.com does. You are responsible for how you use Fuji and for any consequences, including any effect on your account or your photos. The software is provided as is, without warranty of any kind.",
+    features: [
+      {
+        icon: "sidebar",
+        title: "Your whole library",
+        body: "A justified mosaic under month and day headers, with a zoom slider and a timeline scrubber. The index is cached, so it opens instantly.",
+        image: {
+          src: "/features/fuji-library-light.webp",
+          dark: "/features/fuji-library-dark.webp",
+          alt: "Fuji's library, with photos grouped under month and day headers",
+        },
+      },
+      {
+        icon: "library",
+        title: "Collections",
+        body: "Memories, albums, shared albums and media types, from Videos and Live Photos to Panoramas and Screenshots, plus Hidden and Recently Deleted.",
+        image: {
+          src: "/features/fuji-collections-light.webp",
+          dark: "/features/fuji-collections-dark.webp",
+          alt: "Fuji's collections, with memories and albums shown as photo tiles",
+        },
+      },
+      {
+        icon: "media",
+        title: "Viewer",
+        body: "Full-size photos with zoom and pan, video playback with sound, a filmstrip of nearby photos and an info panel with camera, lens, exposure and location.",
+      },
+      {
+        icon: "queue",
+        title: "Search",
+        body: "By date, type, favourites or file name as you type. Paired with your iPhone, searches like “dog” or “beach” use its on-device index too.",
+      },
+      {
+        icon: "keyboard",
+        title: "Photos out and in",
+        body: "Copy images and files, download originals, drag photos out to other apps, paste to upload, and delete with an undo.",
+      },
+      {
+        icon: "themes",
+        title: "Looks like it belongs",
+        body: "Light and dark mode, Windows' accent colour or Apple's blue, and a custom title bar that still snaps and drags like any window.",
+      },
+    ] satisfies Feature[],
+    faq: [
+      {
+        question: "When is Fuji coming out?",
+        answer:
+          "Fuji is still in development, with no release date yet. Its source code isn't public yet either; the GitHub repository will open closer to the first release.",
+      },
+      {
+        question: "Which platforms are supported?",
+        answer:
+          "Fuji is being built for Windows and Linux. Linux builds aren't tested regularly yet, and video playback is Windows-only for now. macOS already has Apple's own Photos app.",
+      },
+      {
+        question: "Does Fuji work with Advanced Data Protection?",
+        answer:
+          "Yes, if “Access iCloud Data on the Web” is turned on on one of your devices. Fuji uses the same web services as icloud.com.",
+      },
+      {
+        question: "Where is my data stored?",
+        answer:
+          "Fuji talks only to Apple's iCloud services, with no telemetry and no server of its own. Session tokens and keys are kept in the system's credential store, and thumbnails, previews and the library index are cached locally; Settings can clear them.",
+      },
+      {
+        question: "What isn't there yet?",
+        answer:
+          "Live Photo motion, most editing (favourite, hide, add to album), People and Trips, which aren't available on the web, and the iCloud Shared Library.",
+      },
+    ] satisfies FAQ[],
   },
 
   board: {
