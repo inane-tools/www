@@ -1,7 +1,7 @@
 # inane website
 
 The site for **inane**, a one-person software outfit, featuring **Cherry**,
-**Fuji** (upcoming) and **Board**. A home page with Welcome, Cherry, Fuji and Board views plus a page per app, built with React + React Router (SPA
+**Fuji** and **Board**. A home page with Welcome, Cherry, Fuji and Board views plus a page per app, built with React + React Router (SPA
 mode) + Tailwind v4 + shadcn/ui. Neutral light/dark surfaces and self-hosted Gabarito
 follow the design reference in `../dotmd/ui-design-guidelines.md`.
 
@@ -56,10 +56,7 @@ into view; `/#about` opens on that section. The full product pages stay at `/che
 `app/components/sections/app-hero.tsx` is the screenshot-plus-info hero of the home
 app views; every app's screenshot uses
 Cherry's window shape (Board's is centred with a thin strip on each side; Fuji's fills the width with its bottom cropped), so the
-heroes are the same size. Fuji isn't released yet (`upcoming` in `site.ts`): it shows
-an "Upcoming" tag instead of a version, no downloads and no GitHub links (its
-repository isn't public yet; add `repo` to it in `site.ts` once it is), and
-fetches no release. `project-controls.tsx` holds the download buttons
+heroes are the same size. `project-controls.tsx` holds the download buttons
 (the main download, Other, then GitHub) and the FAQ. Screenshots link to their full-size images.
 App details and bundled fallback downloads live in `app/data/site.ts`; the
 home page's short introductory copy lives in `home.tsx`.
@@ -176,10 +173,10 @@ for them, add `--still <frame>` to the backdrop command (see Home backdrop).
 
 ## Release updates
 
-`app/components/releases.tsx` loads both public GitHub `/releases/latest`
+`app/components/releases.tsx` loads each app's public GitHub `/releases/latest`
 endpoints once per page session. `app/lib/releases.ts` validates the release,
-reads the codename mapping from `src/lib/app/services/release.ts` at the
-release tag and maps the published installer assets to platform downloads. Tags supply the exact version; e.g. Board's title
+reads the codename mapping at the release tag (Cherry's and Board's
+`src/lib/app/services/release.ts`, Fuji's `crates/fuji/src/release.rs`) and maps the published installer assets to platform downloads. Tags supply the exact version; e.g. Board's title
 `1.0 Tottori` displays as `v1.0.0 Tottori`.
 
 Valid responses are cached in the visitor's browser for one hour. Expired
@@ -188,13 +185,14 @@ keep the previous valid cache, or the bundled snapshot in `app/data/site.ts`
 when no cache is available. Storage restrictions do not prevent updates. A new
 release replaces its entire download set, so missing platforms never keep old
 installer links. No API token or deployment is needed for normal release updates.
-Cherry uses its city mapping and Board its prefecture mapping, with the same
+Cherry uses its city mapping, Board its prefecture mapping and Fuji the views
+of Hokusai's Thirty-six Views of Mount Fuji, with the same
 major/minor indexing as the apps. Patch versions keep their minor codename.
-The source is parsed as data and never executed. Bundled copies of both mappings
+The source is parsed as data and never executed. Bundled copies of the mappings
 cover unavailable source requests; an unmapped future version can use its release
 title. Release titles do not need to repeat a known codename. The mapping and
 release are cached together for one hour. Installer filenames should retain
-the current Windows setup, macOS arm64/x64 DMG, Flatpak and AppImage conventions.
+the current Windows setup (`*setup*.exe`), macOS arm64/x64 DMG, Flatpak and AppImage conventions.
 
 Run the release parsing, cache and failure tests with:
 

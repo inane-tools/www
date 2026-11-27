@@ -7,6 +7,7 @@ import { XIcon } from "~/components/icons/x-icon"
 import { LumenBackdrop } from "~/components/layout/lumen-backdrop"
 import { useRelease } from "~/components/releases"
 import { site } from "~/data/site"
+import type { AppId } from "~/lib/releases"
 
 export type View = "welcome" | "cherry" | "fuji" | "board"
 const VIEWS: View[] = ["welcome", "cherry", "fuji", "board"]
@@ -113,8 +114,7 @@ function NavRow({ view, current }: { view: View; current: View | null }) {
       </span>
       <span className="sidebar-row-text">
         <span className="sidebar-row-title">{LABELS[view]}</span>
-        {(view === "cherry" || view === "board") && <ReleaseLine app={view} />}
-        {view === "fuji" && <span className="sidebar-row-meta">Upcoming</span>}
+        {view !== "welcome" && <ReleaseLine app={view} />}
       </span>
     </Link>
   )
@@ -126,7 +126,7 @@ function NavArt({ view }: { view: View }) {
   return <img src={`/icons/${view}.webp`} alt="" width={32} height={32} />
 }
 
-function ReleaseLine({ app }: { app: "cherry" | "board" }) {
+function ReleaseLine({ app }: { app: AppId }) {
   const release = useRelease(app)
   return (
     <span className="sidebar-row-meta">

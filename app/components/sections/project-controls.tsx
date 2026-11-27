@@ -63,6 +63,13 @@ function DownloadMenu({
   )
 }
 
+/** The desktops each app runs on, for the notes under its downloads. */
+const DESKTOPS: Record<AppId, string> = {
+  cherry: "Windows, macOS and Linux",
+  fuji: "Windows and Linux",
+  board: "Windows",
+}
+
 export function ProjectDownloads({ project }: { project: AppId }) {
   const { downloads, url } = useRelease(project)
   const [platform, setPlatform] = useState<Platform>("unknown")
@@ -169,14 +176,14 @@ export function ProjectDownloads({ project }: { project: AppId }) {
         <GitHubIcon className="size-5" />
       </a>
       {platform === "mobile" ? (
-        <span className="download-note">
-          {project === "board"
-            ? "For Windows desktops."
-            : "For Windows, macOS and Linux desktops."}
-        </span>
-      ) : project === "board" &&
-        (platform === "macos" || platform === "linux") ? (
-        <span className="download-note">Board is available for Windows.</span>
+        <span className="download-note">For {DESKTOPS[project]} desktops.</span>
+      ) : platform === "macos" || platform === "linux" ? (
+        // Only when this platform has no download of its own.
+        !options.some((option) => option.platform === platform) && (
+          <span className="download-note">
+            {site[project].name} is available for {DESKTOPS[project]}.
+          </span>
+        )
       ) : null}
     </>
   )
@@ -210,16 +217,13 @@ export function ProjectFAQ({
         <Heading id={`${project}-faq`}>
           Frequently asked
         </Heading>
-        {/* Only apps with a public repository (not Fuji yet). */}
-        {"repo" in data && (
-          <p>
-            Something missing?{" "}
-            <a href={`${data.repo}/issues`} target="_blank" rel="noreferrer">
-              Ask on GitHub
-            </a>
-            .
-          </p>
-        )}
+        <p>
+          Something missing?{" "}
+          <a href={`${data.repo}/issues`} target="_blank" rel="noreferrer">
+            Ask on GitHub
+          </a>
+          .
+        </p>
       </div>
       <Accordion type="single" collapsible className="faq-list">
         {data.faq.map((item, index) => (

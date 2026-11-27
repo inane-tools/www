@@ -1,7 +1,6 @@
 import { SiteFrame } from "~/components/layout/site-nav"
 import { Link } from "react-router"
 import { BiArrowBack, BiErrorCircle, BiLinkExternal } from "react-icons/bi"
-import { UpcomingTitle } from "~/components/sections/app-hero"
 import {
   ProjectDownloads,
   ProjectFAQ,
@@ -24,9 +23,9 @@ const seo = {
   fuji: {
     title: "Fuji · iCloud Photos client",
     description:
-      "Fuji is an upcoming iCloud Photos client for Windows and Linux, written in Rust: browse, search, view, download and upload your iCloud library, without a Mac.",
+      "Fuji is a free, open-source iCloud Photos client for Windows and Linux, written in Rust: browse, search, view, download and upload your library, no Mac.",
     imageAlt:
-      "Fuji, an upcoming iCloud Photos client for Windows and Linux, next to a screenshot of its photo library",
+      "Fuji, an iCloud Photos client for Windows and Linux, next to a screenshot of its photo library",
   },
   board: {
     title: "Board · Boards & journaling app",
@@ -174,18 +173,7 @@ function AppBar({ project }: { project: Project }) {
         <BiArrowBack aria-hidden="true" />
       </Link>
       <img src={`/icons/${project}.webp`} alt="" width={40} height={40} />
-      {project === "fuji" ? (
-        <>
-          <div className="app-bar-title">
-            <h1>
-              <UpcomingTitle />
-            </h1>
-            <span>In development</span>
-          </div>
-        </>
-      ) : (
-        <ReleaseBar project={project} />
-      )}
+      <ReleaseBar project={project} />
     </header>
   )
 }

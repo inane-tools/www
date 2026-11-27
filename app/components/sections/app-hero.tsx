@@ -6,15 +6,21 @@ import {
   ProjectLearnMore,
 } from "~/components/sections/project-controls"
 import { useRelease } from "~/components/releases"
-import { site, type Project } from "~/data/site"
+import { site } from "~/data/site"
 import type { AppId } from "~/lib/releases"
+
+/** Where each app runs, on the line under its downloads. */
+const PLATFORMS: Record<AppId, string> = {
+  cherry: "Windows, macOS & Linux",
+  fuji: "Windows & Linux",
+  board: "Windows · x64",
+}
 
 /**
  * An app's screenshot with its name, description and downloads underneath, sized
  * so it all fits in the first screen. Used by the home views (with "Learn more").
  * Every app's screenshot shares Cherry's window shape, so the heroes are the same
- * size. An upcoming app (Fuji) shows an "Upcoming" tag instead of a release, and
- * no downloads.
+ * size.
  */
 export function AppHero({
   project,
@@ -22,14 +28,13 @@ export function AppHero({
   titleId,
   className = "",
 }: {
-  project: Project
+  project: AppId
   learnMore?: boolean
   titleId: string
   className?: string
 }) {
   const app = site[project]
-  const title =
-    project === "fuji" ? <UpcomingTitle /> : <ReleaseTitle project={project} />
+  const title = <ReleaseTitle project={project} />
   return (
     <section
       className={`app-view app-view-${project} product ${className}`}
@@ -47,18 +52,10 @@ export function AppHero({
           </div>
         </div>
         <div className="product-actions">
-          {project !== "fuji" && <ProjectDownloads project={project} />}
+          <ProjectDownloads project={project} />
           {learnMore && <ProjectLearnMore project={project} />}
         </div>
-        {project === "fuji" ? (
-          <p className="release-link">
-            {site.fuji.platforms}
-            <span aria-hidden="true"> / </span>
-            In development
-          </p>
-        ) : (
-          <ReleaseLink project={project} />
-        )}
+        <ReleaseLink project={project} />
       </div>
     </section>
   )
@@ -73,7 +70,7 @@ function ReleaseLink({ project }: { project: AppId }) {
       target="_blank"
       rel="noreferrer"
     >
-      {project === "cherry" ? "Windows, macOS & Linux" : "Windows · x64"}
+      {PLATFORMS[project]}
       <span aria-hidden="true"> / </span>
       {release.version} release notes <BiLinkExternal aria-hidden="true" />
     </a>
@@ -95,16 +92,8 @@ function ReleaseTitle({ project }: { project: AppId }) {
   )
 }
 
-/** An unreleased app's name with its "Upcoming" tag. */
-export function UpcomingTitle() {
-  return (
-    <>
-      {site.fuji.name} <span className="upcoming-tag">Upcoming</span>
-    </>
-  )
-}
 
-function AppScreenshot({ project }: { project: Project }) {
+function AppScreenshot({ project }: { project: AppId }) {
   if (project === "cherry")
     return <CherryScreenshot className="product-preview" />
   if (project === "fuji") return <FujiScreenshot />

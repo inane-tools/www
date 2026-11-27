@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react"
-import { site } from "~/data/site"
+import { APPS, site } from "~/data/site"
 import { loadRelease, type AppId, type Release } from "~/lib/releases"
 
 const fallback = Object.fromEntries(
-  (["cherry", "board"] as const).map((project) => [
+  APPS.map((project) => [
     project,
     {
       version: site[project].version,
@@ -21,7 +21,7 @@ export function ReleaseProvider({ children }: { children: React.ReactNode }) {
   const [releases, setReleases] = useState(fallback)
   useEffect(() => {
     let active = true
-    for (const project of ["cherry", "board"] as const) {
+    for (const project of APPS) {
       if (!pending.has(project))
         pending.set(project, loadRelease(project, fallback[project]))
       pending.get(project)!.then((release) => {

@@ -189,7 +189,7 @@ await app("fuji", {
   icon: "public/icons/fuji.png",
   title: "Fuji",
   description: "A fast, native iCloud Photos client.",
-  platforms: "Windows · Linux · Upcoming",
+  platforms: "Windows · Linux",
   shot: "public/fuji-dark.webp",
   shotWidth: 980,
 })

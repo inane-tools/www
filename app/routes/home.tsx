@@ -141,11 +141,11 @@ function WelcomeView() {
             <ViewLink from="welcome" to="board">
               Board
             </ViewLink>{" "}
-            followed, for freeform boards and journals, and{" "}
+            followed, for freeform boards and journals, then{" "}
             <ViewLink from="welcome" to="fuji">
               Fuji
             </ViewLink>
-            , for iCloud Photos on Windows and Linux, is on its way.
+            , for iCloud Photos on Windows and Linux.
           </p>
           <SocialLinks />
         </div>

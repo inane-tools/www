@@ -1,5 +1,6 @@
-export type AppId = "cherry" | "board"
-// Snapshots of src/lib/app/services/release.ts in both upstream repositories.
+export type AppId = "cherry" | "fuji" | "board"
+// Snapshots of each app's codename list (Cherry's and Board's
+// src/lib/app/services/release.ts, Fuji's crates/fuji/src/release.rs).
 // Live release-tag mappings override these when GitHub is reachable.
 const bundledCodenames: Record<AppId, readonly string[]> = {
   cherry: [
@@ -41,6 +42,54 @@ const bundledCodenames: Record<AppId, readonly string[]> = {
     "Miyazaki",
     "Nagasaki",
     "Ōita",
+  ],
+  fuji: [
+    "Kanagawa-oki",
+    "Gaifū Kaisei",
+    "Sanka Hakuu",
+    "Mannen-bashi",
+    "Sundai",
+    "Enza-no-matsu",
+    "Senju",
+    "Tama-gawa",
+    "Inume-tōge",
+    "Fujimigahara",
+    "Hongan-ji",
+    "Tsukuda-jima",
+    "Shichirigahama",
+    "Umezawa",
+    "Kajikazawa",
+    "Mishima-goe",
+    "Suwa-ko",
+    "Ejiri",
+    "Tōtōmi",
+    "Ushibori",
+    "Mitsui-mise",
+    "Ryōgoku-bashi",
+    "Sazaidō",
+    "Koishikawa",
+    "Shimomeguro",
+    "Onden",
+    "Enoshima",
+    "Tago-no-ura",
+    "Yoshida",
+    "Kazusa",
+    "Nihonbashi",
+    "Sekiya-no-sato",
+    "Noboto-ura",
+    "Hakone-kosui",
+    "Misaka",
+    "Hodogaya",
+    "Tatekawa",
+    "Hana-machi",
+    "Goten'yama",
+    "Nakahara",
+    "Isawa",
+    "Minobu-gawa",
+    "Ōno-shinden",
+    "Katakura",
+    "Kanaya",
+    "Shōjin Tozan",
   ],
   board: [
     "Tottori",
@@ -103,6 +152,56 @@ export type Release = {
   downloads: Downloads
 }
 
+/**
+ * Where each app keeps its codename list in its repository, and how to read it:
+ * the names, in order, or null if the file doesn't look as expected. Both read
+ * data only; never execute code fetched from a repository.
+ */
+const codenameSources: Record<
+  AppId,
+  { path: string; read: (source: string) => string[] | null }
+> = {
+  cherry: {
+    path: "src/lib/app/services/release.ts",
+    read: (source) => readTsList(source, "CITY_CODENAMES"),
+  },
+  board: {
+    path: "src/lib/app/services/release.ts",
+    read: (source) => readTsList(source, "PREFECTURE_CODENAMES"),
+  },
+  fuji: { path: "crates/fuji/src/release.rs", read: readRustViews },
+}
+
+/** A `const NAME = [ 'a', "b", … ]` list in TypeScript, indexed by version. */
+function readTsList(source: string, constant: string): string[] | null {
+  const array = source.match(
+    new RegExp(`const\\s+${constant}\\s*=\\s*\\[([\\s\\S]*?)\\]`)
+  )
+  if (!array || !/\(major\s*-\s*1\)\s*\*\s*10\s*\+\s*minor/.test(source))
+    return null
+  const body = array[1].replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")
+  const strings = /'([^'\\]*)'|"([^"\\]*)"/g
+  if (!/^[\s,]*$/.test(body.replace(strings, ""))) return null
+  return [...body.matchAll(strings)].map((match) => match[1] ?? match[2])
+}
+
+/**
+ * Fuji's `const VIEWS: &[(&str, &str)] = &[("Codename", "Print title"), …];`
+ * in Rust: the first string of each pair, indexed like Cherry's.
+ */
+function readRustViews(source: string): string[] | null {
+  const array = source.match(/const\s+VIEWS\s*:[^=]*=\s*&\[([\s\S]*?)\];/)
+  if (
+    !array ||
+    !/major\.saturating_sub\(1\)\s*\*\s*10\s*\+\s*minor/.test(source)
+  )
+    return null
+  const body = array[1].replace(/\/\/[^\n]*/g, "")
+  const pairs = /\(\s*"([^"\\]*)"\s*,\s*"[^"\\]*"\s*,?\s*\)/g
+  if (!/^[\s,]*$/.test(body.replace(pairs, ""))) return null
+  return [...body.matchAll(pairs)].map((match) => match[1])
+}
+
 function codenameFromRepo(
   project: AppId,
   version: string,
@@ -110,25 +209,14 @@ function codenameFromRepo(
 ): string {
   let names = bundledCodenames[project]
   if (source && source.length < 100000) {
-    const constant =
-      project === "cherry" ? "CITY_CODENAMES" : "PREFECTURE_CODENAMES"
-    const array = source.match(
-      new RegExp(`const\\s+${constant}\\s*=\\s*\\[([\\s\\S]*?)\\]`)
+    const parsed = codenameSources[project].read(source)
+    if (
+      parsed &&
+      parsed.length > 0 &&
+      parsed.length <= 200 &&
+      parsed.every((name) => /^[\p{L}\p{M} .'-]{1,80}$/u.test(name))
     )
-    // Read data only. Never execute JavaScript fetched from a repository.
-    if (array && /\(major\s*-\s*1\)\s*\*\s*10\s*\+\s*minor/.test(source)) {
-      const body = array[1].replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")
-      const tokens = [...body.matchAll(/'([^'\\]*)'|"([^"\\]*)"/g)]
-      const remainder = body.replace(/'([^'\\]*)'|"([^"\\]*)"/g, "")
-      const parsed = tokens.map((match) => match[1] ?? match[2])
-      if (
-        /^[\s,]*$/.test(remainder) &&
-        parsed.length > 0 &&
-        parsed.length <= 200 &&
-        parsed.every((name) => /^[\p{L}\p{M} .-]{1,80}$/u.test(name))
-      )
-        names = parsed
-    }
+      names = parsed
   }
   const [major, minor] = version.replace(/^v/, "").split(".").map(Number)
   const index = Math.max(0, (major - 1) * 10 + minor)
@@ -248,7 +336,7 @@ export async function loadRelease(
     try {
       const tag = (payload as { tag_name: string }).tag_name
       const sourceResponse = await request(
-        `https://raw.githubusercontent.com/inane-tools/${project}/${encodeURIComponent(tag)}/src/lib/app/services/release.ts`,
+        `https://raw.githubusercontent.com/inane-tools/${project}/${encodeURIComponent(tag)}/${codenameSources[project].path}`,
         { signal: AbortSignal.timeout(8000) }
       )
       if (sourceResponse.ok) {

@@ -331,20 +331,6 @@ button:focus-visible {
 .release-codename {
   color: var(--release-codename);
 }
-/* An unreleased app's tag beside its name (Fuji), in place of a version. */
-.upcoming-tag {
-  display: inline-block;
-  margin-left: 2px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--release-codename) 16%, transparent);
-  color: var(--release-codename);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1.3;
-  vertical-align: 0.25em;
-}
 /* Feature screenshots with a dark version follow the theme. */
 img.themed-dark {
   display: none;
@@ -1527,7 +1513,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.app-bar-title > :is(a, span) {
+.app-bar-title a {
   display: flex;
   max-width: 100%;
   white-space: nowrap;

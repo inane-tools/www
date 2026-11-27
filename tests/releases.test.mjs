@@ -268,3 +268,46 @@ test("A failed source request never discards a successful release update", async
   assert.equal(result.version, "v1.1.0")
   assert.equal(result.codename, "Shimane")
 })
+test("Fuji maps its Windows and Linux assets and reads codenames from release.rs", () => {
+  const assets = [
+    "fuji-windows-x86_64-setup.exe",
+    "fuji-windows-x86_64-setup.exe.sig",
+    "fuji-linux-x86_64.AppImage",
+    "fuji-linux-x86_64.AppImage.sig",
+    "fuji-linux-x86_64.flatpak",
+    "SHA256SUMS",
+  ]
+  const release = parseRelease(
+    "fuji",
+    fixture("fuji", "v1.0.0 Kanagawa-oki", assets)
+  )
+  assert.equal(release.label, "v1.0.0 Kanagawa-oki")
+  assert.deepEqual(Object.keys(release.downloads).sort(), [
+    "appimage",
+    "flatpak",
+    "windows",
+  ])
+  assert.match(release.downloads.windows, /setup\.exe$/)
+  const source = `const VIEWS: &[(&str, &str)] = &[
+    ("Kanagawa-oki", "The Great Wave off Kanagawa"),
+    // a comment
+    ("Gaifū Kaisei", "Fine Wind, Clear Morning"),
+];
+pub fn view(version: &str) {
+    let index = major.saturating_sub(1) * 10 + minor;
+}`
+  const minor = fixture("fuji", "v1.1.0", assets)
+  minor.tag_name = "v1.1.0"
+  minor.html_url = minor.html_url.replace("v1.0.0", "v1.1.0")
+  for (const asset of minor.assets)
+    asset.browser_download_url = asset.browser_download_url.replace(
+      "v1.0.0",
+      "v1.1.0"
+    )
+  assert.equal(parseRelease("fuji", minor, source).codename, "Gaifū Kaisei")
+  // Anything that doesn't look like the list falls back to the bundled names.
+  assert.equal(
+    parseRelease("fuji", minor, "const VIEWS = &[fetch()];").codename,
+    "Gaifū Kaisei"
+  )
+})
