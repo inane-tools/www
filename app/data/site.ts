@@ -169,8 +169,8 @@ export const site = {
       "Cherry 2.0 uses Electron + Chromium, Svelte 5, TypeScript and Tailwind v4, bringing the same renderer to Windows, macOS and Linux.",
     ],
     platforms: ["Windows", "macOS", "Linux"],
-    version: "v2.3.1",
-    codename: "Nayoro",
+    version: "v2.4.0",
+    codename: "Wakkanai",
     disclaimer:
       "Cherry is an unofficial client and is not affiliated with, endorsed by, or associated with YouTube, Google or YouTube Music. All trademarks and content belong to their respective owners. To use Cherry, you need your own YouTube account. You are responsible for how you use it and for any consequences, including any effect on your account. The software is provided as is, without warranty of any kind.",
 
@@ -178,15 +178,15 @@ export const site = {
     releases: "https://github.com/inane-tools/cherry/releases/latest",
     downloads: {
       macArm64:
-        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-mac-arm64.dmg",
+        "https://github.com/inane-tools/cherry/releases/download/v2.4.0/Cherry-2.4.0-mac-arm64.dmg",
       macIntel:
-        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-mac-x64.dmg",
+        "https://github.com/inane-tools/cherry/releases/download/v2.4.0/Cherry-2.4.0-mac-x64.dmg",
       windows:
-        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-Setup-2.3.1-x64.exe",
+        "https://github.com/inane-tools/cherry/releases/download/v2.4.0/Cherry-Setup-2.4.0-x64.exe",
       flatpak:
-        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-x86_64.flatpak",
+        "https://github.com/inane-tools/cherry/releases/download/v2.4.0/Cherry-2.4.0-x86_64.flatpak",
       appimage:
-        "https://github.com/inane-tools/cherry/releases/download/v2.3.1/Cherry-2.3.1-x86_64.AppImage",
+        "https://github.com/inane-tools/cherry/releases/download/v2.4.0/Cherry-2.4.0-x86_64.AppImage",
     },
 
     features: [
