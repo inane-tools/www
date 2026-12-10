@@ -1,8 +1,7 @@
 // Builds the social share images (Open Graph / Twitter cards), 1200 × 630 JPEGs:
-//   public/og/home.jpg    the glass blossom over the home page backdrop
+//   public/og/home.jpg    the glass blossom over the home page backdrop, dimmed like the app cards
 //   public/og/cherry.jpg  Cherry's icon, name and description beside its screenshot
 //   public/og/fuji.jpg    the same for Fuji
-//   public/og/board.jpg   the same for Board
 // All three sit on a frame of the Lumen backdrop (scripts/assets/backdrop-still.png,
 // from `node scripts/build-backdrop.mjs … --still 30`), as on the site.
 // and the square glass blossom used as the search logo and home screen icon:
@@ -11,7 +10,10 @@
 //
 //   node scripts/build-og.mjs
 //
-// Text is set in Gabarito (the site's font) from @fontsource-variable/gabarito.
+// Text is set in Onest (the site's font, as in Cherry): static TTFs in
+// scripts/assets/fonts/ (OFL), converted from @fontsource/onest's WOFF2 files,
+// because this libvips can't load WOFF2 through `fontfile` and can't pick weights
+// from the variable font. Each weight is its own family, e.g. "Onest SemiBold".
 import { mkdir } from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
@@ -19,9 +21,12 @@ import sharp from "sharp"
 const W = 1200
 const H = 630
 const BG = "#050505"
-const FONT = path.resolve(
-  "node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2"
-)
+/** Onest's weights by name: the font family each file declares, and the file. */
+const WEIGHTS = {
+  "Semi-Bold": { family: "Onest SemiBold", file: "onest-600.ttf" },
+  Bold: { family: "Onest Bold", file: "onest-700.ttf" },
+  "Extra-Bold": { family: "Onest ExtraBold", file: "onest-800.ttf" },
+}
 
 const escape = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -29,14 +34,14 @@ const escape = (text) =>
 /** A block of text as a transparent PNG, wrapped to `width`. */
 async function text(
   content,
-  { size, weight = "bold", color, width, align = "left" }
+  { size, weight = "Bold", color, width, align = "left" }
 ) {
   const data = await sharp({
     text: {
-      // line_height sets the line pitch directly (Gabarito's own is loose).
+      // line_height sets the line pitch directly (the font's own is loose).
       text: `<span foreground="${color}" line_height="1.12">${escape(content)}</span>`,
-      font: `Gabarito ${weight} ${size}`,
-      fontfile: FONT,
+      font: `${WEIGHTS[weight].family} ${size}`,
+      fontfile: path.resolve("scripts/assets/fonts", WEIGHTS[weight].file),
       width,
       align,
       rgba: true,
@@ -66,6 +71,16 @@ const overlay = (body) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${body}</svg>`
   )
 
+/** The site's scrim, on every card: the backdrop dimmed, most of all on the left. */
+const scrim = () =>
+  overlay(`
+    <defs><linearGradient id="w" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="${BG}" stop-opacity="0.9"/>
+      <stop offset="0.42" stop-color="${BG}" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="${BG}" stop-opacity="0.3"/>
+    </linearGradient></defs>
+    <rect width="100%" height="100%" fill="url(#w)"/>`)
+
 async function save(name, layers) {
   const file = path.join("public", "og", `${name}.jpg`)
   const info = await sharp({
@@ -84,17 +99,7 @@ async function home() {
     .toBuffer({ resolveWithObject: true })
   await save("home", [
     { input: await backdrop(), top: 0, left: 0 },
-    // A dark halo behind the flower, so it reads against the dots.
-    {
-      input: overlay(`
-        <defs><radialGradient id="h" cx="${W / 2}" cy="${H / 2}" r="330" gradientUnits="userSpaceOnUse">
-          <stop offset="0.35" stop-color="${BG}" stop-opacity="0.92"/>
-          <stop offset="1" stop-color="${BG}" stop-opacity="0"/>
-        </radialGradient></defs>
-        <rect width="100%" height="100%" fill="url(#h)"/>`),
-      top: 0,
-      left: 0,
-    },
+    { input: scrim(), top: 0, left: 0 },
     {
       input: mark.data,
       top: Math.round((H - mark.info.height) / 2),
@@ -104,19 +109,22 @@ async function home() {
 }
 
 /** Icon, name and description on the left; the screenshot running off the right. */
-async function app(name, { icon, title, description, platforms, shot, shotWidth }) {
+async function app(
+  name,
+  { icon, title, description, descWidth = 480, platforms, shot, shotWidth }
+) {
   const ICON = 96
   const iconImg = await sharp(icon).resize(ICON, ICON).png().toBuffer()
   const titleImg = await text(title, {
     size: 84,
-    weight: "Heavy",
+    weight: "Extra-Bold",
     color: "#fafafa",
   })
   const descImg = await text(description, {
     size: 34,
     weight: "Semi-Bold",
     color: "#d4d4d8",
-    width: 430,
+    width: descWidth,
   })
   const platImg = await text(platforms, {
     size: 26,
@@ -128,6 +136,10 @@ async function app(name, { icon, title, description, platforms, shot, shotWidth 
   })
   // Gaps between the trimmed blocks: icon, name, description, platforms.
   const gaps = [36, 22, 28]
+  // The title is trimmed to its ink, so without a descender it ends at the
+  // baseline; add the descender depth back so every card has the same
+  // baseline-to-description gap.
+  if (!/[gjpqy]/.test(title)) gaps[1] += Math.round(84 * 0.2)
   const blockH =
     ICON +
     gaps[0] +
@@ -140,18 +152,7 @@ async function app(name, { icon, title, description, platforms, shot, shotWidth 
   let y = Math.round((H - blockH) / 2)
   const layers = [
     { input: await backdrop(), top: 0, left: 0 },
-    // The site's scrim: the backdrop dimmed, most of all behind the text.
-    {
-      input: overlay(`
-        <defs><linearGradient id="w" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="${BG}" stop-opacity="0.9"/>
-          <stop offset="0.42" stop-color="${BG}" stop-opacity="0.72"/>
-          <stop offset="1" stop-color="${BG}" stop-opacity="0.3"/>
-        </linearGradient></defs>
-        <rect width="100%" height="100%" fill="url(#w)"/>`),
-      top: 0,
-      left: 0,
-    },
+    { input: scrim(), top: 0, left: 0 },
     {
       input: await sharp(shotImg.data)
         .extract({
@@ -188,18 +189,12 @@ await app("cherry", {
 await app("fuji", {
   icon: "public/icons/fuji.png",
   title: "Fuji",
-  description: "A fast, native iCloud Photos client.",
+  description: "An iCloud Photos client for the rest of us.",
+  // Narrower, so the two lines balance instead of leaving "client." alone.
+  descWidth: 400,
   platforms: "Windows · Linux",
   shot: "public/fuji-dark.webp",
   shotWidth: 980,
-})
-await app("board", {
-  icon: "public/icons/board.png",
-  title: "Board",
-  description: "An experimental boards & journaling app.",
-  platforms: "Windows",
-  shot: "public/board-screenshot.webp",
-  shotWidth: 860,
 })
 
 /** The glass blossom centred on a square, `padding` as a fraction of the side. */

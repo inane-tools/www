@@ -1,5 +1,5 @@
-export type AppId = "cherry" | "fuji" | "board"
-// Snapshots of each app's codename list (Cherry's and Board's
+export type AppId = "cherry" | "fuji"
+// Snapshots of each app's codename list (Cherry's
 // src/lib/app/services/release.ts, Fuji's crates/fuji/src/release.rs).
 // Live release-tag mappings override these when GitHub is reachable.
 const bundledCodenames: Record<AppId, readonly string[]> = {
@@ -91,55 +91,6 @@ const bundledCodenames: Record<AppId, readonly string[]> = {
     "Kanaya",
     "Shōjin Tozan",
   ],
-  board: [
-    "Tottori",
-    "Shimane",
-    "Kochi",
-    "Tokushima",
-    "Fukui",
-    "Saga",
-    "Yamanashi",
-    "Akita",
-    "Wakayama",
-    "Kagawa",
-    "Miyazaki",
-    "Yamagata",
-    "Toyama",
-    "Oita",
-    "Ishikawa",
-    "Iwate",
-    "Aomori",
-    "Nagasaki",
-    "Ehime",
-    "Nara",
-    "Yamaguchi",
-    "Okinawa",
-    "Shiga",
-    "Kagoshima",
-    "Kumamoto",
-    "Mie",
-    "Fukushima",
-    "Gunma",
-    "Gifu",
-    "Tochigi",
-    "Okayama",
-    "Nagano",
-    "Niigata",
-    "Miyagi",
-    "Kyoto",
-    "Hiroshima",
-    "Ibaraki",
-    "Shizuoka",
-    "Hokkaido",
-    "Fukuoka",
-    "Hyogo",
-    "Chiba",
-    "Saitama",
-    "Aichi",
-    "Osaka",
-    "Kanagawa",
-    "Tokyo",
-  ],
 }
 export type Downloads = Partial<
   Record<"windows" | "macArm64" | "macIntel" | "flatpak" | "appimage", string>
@@ -164,10 +115,6 @@ const codenameSources: Record<
   cherry: {
     path: "src/lib/app/services/release.ts",
     read: (source) => readTsList(source, "CITY_CODENAMES"),
-  },
-  board: {
-    path: "src/lib/app/services/release.ts",
-    read: (source) => readTsList(source, "PREFECTURE_CODENAMES"),
   },
   fuji: { path: "crates/fuji/src/release.rs", read: readRustViews },
 }

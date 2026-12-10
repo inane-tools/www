@@ -24,8 +24,8 @@ export function CherryScreenshot({
           <img
             src={src}
             alt={`Cherry in ${theme} mode showing your music library, playlists and playback controls`}
-            width={2996}
-            height={1964}
+            width={1689}
+            height={1097}
             loading="lazy"
             decoding="async"
           />

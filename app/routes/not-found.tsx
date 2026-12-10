@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 import { BiRightArrowAlt, BiSolidError } from "react-icons/bi"
-import { SiteFrame } from "~/components/layout/site-nav"
+import { useFrame } from "~/components/layout/site-nav"
 import { pageMeta } from "~/lib/seo"
 
 // Any URL that isn't a page. Prerendered to /404 and served by Cloudflare as
@@ -8,18 +8,19 @@ import { pageMeta } from "~/lib/seo"
 // search engines see a real not-found instead of a copy of the home page.
 export function meta() {
   return pageMeta({
-    title: "Not found · inane.tools",
+    title: "not found · inane",
     description: "What were you looking for?",
     path: "/404",
     image: "/og/home.jpg",
-    imageAlt: "The inane.tools blossom",
+    imageAlt: "The inane blossom over a field of pink dots",
     index: false,
   })
 }
 
 export default function NotFound() {
+  useFrame(null, true)
   return (
-    <SiteFrame active={null} corner>
+    <>
       <div className="home-screens not-found">
         <section className="screen" aria-labelledby="not-found-title">
           <div className="screen-content">
@@ -32,6 +33,6 @@ export default function NotFound() {
           </div>
         </section>
       </div>
-    </SiteFrame>
+    </>
   )
 }

@@ -1,5 +1,5 @@
+import { CherryName } from "~/components/sections/cherry-name"
 import { Link } from "react-router"
-import { BiLinkExternal } from "react-icons/bi"
 import { CherryScreenshot } from "~/components/sections/cherry-screenshot"
 import {
   ProjectDownloads,
@@ -9,16 +9,9 @@ import { useRelease } from "~/components/releases"
 import { site } from "~/data/site"
 import type { AppId } from "~/lib/releases"
 
-/** Where each app runs, on the line under its downloads. */
-const PLATFORMS: Record<AppId, string> = {
-  cherry: "Windows, macOS & Linux",
-  fuji: "Windows & Linux",
-  board: "Windows · x64",
-}
-
 /**
  * An app's screenshot with its name, description and downloads underneath, sized
- * so it all fits in the first screen. Used by the home views (with "Learn more").
+ * so it all fits in one screen. Each app's section on the home page.
  * Every app's screenshot shares Cherry's window shape, so the heroes are the same
  * size.
  */
@@ -45,35 +38,31 @@ export function AppHero({
         <div className="product-heading">
           <img src={`/icons/${project}.webp`} alt="" width={48} height={48} />
           <div>
-            <h1 id={titleId} className="product-release-title">
+            <h2 id={titleId} className="product-release-title">
               {learnMore ? <Link to={`/${project}`}>{title}</Link> : title}
-            </h1>
+            </h2>
             <p className="product-description">{app.description}</p>
           </div>
         </div>
+        <PlatformChips project={project} />
         <div className="product-actions">
           <ProjectDownloads project={project} />
           {learnMore && <ProjectLearnMore project={project} />}
         </div>
-        <ReleaseLink project={project} />
       </div>
     </section>
   )
 }
 
-function ReleaseLink({ project }: { project: AppId }) {
-  const release = useRelease(project)
+function PlatformChips({ project }: { project: AppId }) {
   return (
-    <a
-      className="release-link"
-      href={release.url}
-      target="_blank"
-      rel="noreferrer"
-    >
-      {PLATFORMS[project]}
-      <span aria-hidden="true"> / </span>
-      {release.version} release notes <BiLinkExternal aria-hidden="true" />
-    </a>
+    <ul className="platform-chips" aria-label="Platforms">
+      {site[project].platforms.map((name) => (
+        <li key={name} className="platform-chip">
+          {name}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -86,36 +75,20 @@ function ReleaseTitle({ project }: { project: AppId }) {
     .join(".")
   return (
     <>
-      {site[project].name} {version}{" "}
+      {/* Name and version stay on one line, so Cherry's name changing length
+          never moves where the title wraps. */}
+      <span className="release-name">
+        {project === "cherry" ? <CherryName /> : site[project].name} {version}
+      </span>{" "}
       <span className="release-codename">{release.codename}</span>
     </>
   )
 }
 
-
 function AppScreenshot({ project }: { project: AppId }) {
   if (project === "cherry")
     return <CherryScreenshot className="product-preview" />
-  if (project === "fuji") return <FujiScreenshot />
-  const src = site.board.screenshot
-  return (
-    // Board's screenshot is a little narrower than Cherry's window; it sits
-    // centred in the same frame, with a thin empty strip on each side.
-    <a
-      className="product-preview board-preview"
-      href={src}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="View full Board screenshot (opens in a new tab)"
-    >
-      <img
-        src={src}
-        alt="Board with notes, images and media arranged on a freeform canvas"
-        width={1398}
-        height={900}
-      />
-    </a>
-  )
+  return <FujiScreenshot />
 }
 
 /**

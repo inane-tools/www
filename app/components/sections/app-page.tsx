@@ -1,4 +1,4 @@
-import { SiteFrame } from "~/components/layout/site-nav"
+import { useFrame } from "~/components/layout/site-nav"
 import { Link } from "react-router"
 import { BiArrowBack, BiErrorCircle, BiLinkExternal } from "react-icons/bi"
 import {
@@ -10,29 +10,22 @@ import { site, type Feature, type Project } from "~/data/site"
 import type { AppId } from "~/lib/releases"
 import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
 
-// Search and share text for each app page: short "Page · inane.tools" titles, and
+// Search and share text for each app page: short lowercase "app · tagline" titles, and
 // descriptions near 155 characters, so Google shows them whole.
 const seo = {
   cherry: {
-    title: "Cherry · YouTube Music player",
+    title: "cherry · your music, my way",
     description:
-      "Cherry is a free, open-source YouTube Music desktop client for Windows, macOS and Linux: playlist folders, lyrics, music videos, themes, Discord and Last.fm.",
+      "Your music, my way. Cherry is a free, open-source YouTube Music desktop client for Windows, macOS and Linux, with a full-window player, lyrics and themes.",
     imageAlt:
       "Cherry, a YouTube Music desktop client for Windows, macOS and Linux, next to a screenshot of its home screen",
   },
   fuji: {
-    title: "Fuji · iCloud Photos client",
+    title: "fuji · apple photos for the rest of us",
     description:
-      "Fuji is a free, open-source iCloud Photos client for Windows and Linux, written in Rust: browse, search, view, download and upload your library, no Mac.",
+      "Apple Photos for the rest of us. Fuji is a free, open-source iCloud Photos client for Windows and Linux, written in Rust: browse, search, view and upload.",
     imageAlt:
-      "Fuji, an iCloud Photos client for Windows and Linux, next to a screenshot of its photo library",
-  },
-  board: {
-    title: "Board · Boards & journaling app",
-    description:
-      "Board is a free, open-source Windows app for freeform boards and journals: notes, tasks, images, GIFs, videos, links and nested boards on an infinite canvas.",
-    imageAlt:
-      "Board, an experimental boards and journaling app for Windows, next to a screenshot of a board",
+      "Fuji, an iCloud Photos client for the rest of us, next to a screenshot of its photo library",
   },
 }
 
@@ -62,13 +55,40 @@ export function AppPage({ project }: { project: Project }) {
       isPartOf: { "@id": `${site.url}/#website` },
       primaryImageOfPage: `${site.url}/og/${project}.jpg`,
       breadcrumb: { "@id": `${url}#breadcrumb` },
+      mainEntity: { "@id": `${url}#app` },
       inLanguage: "en",
+    },
+    // The app itself: free, open source, and where it runs. The version is the
+    // one the page was built with.
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${url}#app`,
+      name: app.name,
+      description: app.description,
+      url,
+      image: `${site.url}/og/${project}.jpg`,
+      screenshot: `${site.url}/og/${project}.jpg`,
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: app.platforms.join(", "),
+      softwareVersion: app.version.replace(/^v/, ""),
+      license: "https://opensource.org/licenses/MIT",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      downloadUrl: app.releases,
+      sameAs: app.repo,
+      author: { "@id": `${site.url}/#organization` },
+      publisher: { "@id": `${site.url}/#organization` },
     },
     {
       "@type": "BreadcrumbList",
       "@id": `${url}#breadcrumb`,
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: site.domain, item: `${site.url}/` },
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: site.name,
+          item: `${site.url}/`,
+        },
         { "@type": "ListItem", position: 2, name: app.name, item: url },
       ],
     },
@@ -76,8 +96,9 @@ export function AppPage({ project }: { project: Project }) {
   const features: Feature[] = app.features
   const showcase = features.filter((feature) => feature.image)
   const rest = features.filter((feature) => !feature.image)
+  useFrame(project)
   return (
-    <SiteFrame active={project}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData }}
@@ -108,8 +129,11 @@ export function AppPage({ project }: { project: Project }) {
             <div className="feature-showcase">
               {showcase.map((feature) => (
                 <article key={feature.title} className="feature-row">
-                  <FeatureImage image={feature.image!} />
-                  <div>
+                  <div className="feature-image">
+                    <FeatureImage image={feature.image!} />
+                  </div>
+                  <div className="feature-text">
+                    <FeatureTags tags={feature.tags} />
                     <h3>{feature.title}</h3>
                     <p>{feature.body}</p>
                   </div>
@@ -121,7 +145,10 @@ export function AppPage({ project }: { project: Project }) {
             <dl className="feature-list">
               {rest.map((feature) => (
                 <div key={feature.title}>
-                  <dt>{feature.title}</dt>
+                  <dt>
+                    {feature.title}
+                    <FeatureTags tags={feature.tags} />
+                  </dt>
                   <dd>{feature.body}</dd>
                 </div>
               ))}
@@ -132,9 +159,26 @@ export function AppPage({ project }: { project: Project }) {
         <div className="app-section app-faq">
           <ProjectFAQ project={project} heading="h2" />
         </div>
-
       </div>
-    </SiteFrame>
+    </>
+  )
+}
+
+/** A feature's tags ("New in 2.4", "Experimental"), side by side. */
+function FeatureTags({ tags }: { tags?: string[] }) {
+  if (!tags?.length) return null
+  return (
+    <span className="feature-tags">
+      {tags.map((tag) => (
+        <span
+          key={tag}
+          className="feature-tag"
+          data-kind={tag === "Experimental" ? "experimental" : undefined}
+        >
+          {tag}
+        </span>
+      ))}
+    </span>
   )
 }
 
@@ -142,8 +186,8 @@ export function AppPage({ project }: { project: Project }) {
 function FeatureImage({ image }: { image: NonNullable<Feature["image"]> }) {
   const props = {
     alt: image.alt,
-    width: 1200,
-    height: 750,
+    width: image.width ?? 1200,
+    height: image.height ?? 750,
     loading: "lazy",
     decoding: "async",
   } as const
@@ -158,11 +202,14 @@ function FeatureImage({ image }: { image: NonNullable<Feature["image"]> }) {
 
 /**
  * The app page's top bar, condensed and sticky: back to the app's view on the
- * home page, the app's name and release, and its downloads.
+ * home page, the app's name and release, and its downloads. It is a div (with
+ * the banner role a header would have) so it can carry data-nosnippet, which
+ * Google honours only on div, span and section: otherwise the back link's label
+ * and the button names lead the page text and turn up in search snippets.
  */
 function AppBar({ project }: { project: Project }) {
   return (
-    <header className="app-bar">
+    <div className="app-bar" role="banner" data-nosnippet="">
       <Link
         to={`/#${project}`}
         viewTransition
@@ -174,7 +221,7 @@ function AppBar({ project }: { project: Project }) {
       </Link>
       <img src={`/icons/${project}.webp`} alt="" width={40} height={40} />
       <ReleaseBar project={project} />
-    </header>
+    </div>
   )
 }
 

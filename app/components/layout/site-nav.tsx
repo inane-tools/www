@@ -1,6 +1,14 @@
-import { useEffect, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import { Link, useLocation } from "react-router"
-import { FaBluesky, FaYoutube } from "react-icons/fa6"
+import { FaYoutube } from "react-icons/fa6"
 
 import { GitHubIcon } from "~/components/icons/github-icon"
 import { XIcon } from "~/components/icons/x-icon"
@@ -9,32 +17,31 @@ import { useRelease } from "~/components/releases"
 import { site } from "~/data/site"
 import type { AppId } from "~/lib/releases"
 
-export type View = "welcome" | "cherry" | "fuji" | "board"
-const VIEWS: View[] = ["welcome", "cherry", "fuji", "board"]
+export type View = "welcome" | "about" | "cherry" | "fuji"
+export const VIEWS: View[] = ["welcome", "about", "cherry", "fuji"]
 const LABELS: Record<View, string> = {
   welcome: "Welcome",
+  about: "About",
   cherry: "Cherry",
   fuji: "Fuji",
-  board: "Board",
-}
-
-/**
- * The home page view comes from the URL hash (/#cherry), so views can be
- * linked and Back/Forward move between them. The prerendered page is the
- * welcome view; the hash is read after hydration.
- */
-export function useHomeView(): View {
-  const { hash } = useLocation()
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-  // #about is a section of the welcome page, not a view of its own.
-  const view = hash.slice(1) as View
-  return mounted && VIEWS.includes(view) ? view : "welcome"
 }
 
 const href = (view: View) => (view === "welcome" ? "/" : `/#${view}`)
+
+/**
+ * Scrolls the home page to a view's section (Welcome is the top) and puts its
+ * hash in the address bar without a navigation, keeping the router's history
+ * state so Back and Forward still work.
+ */
+export function scrollToView(view: View, behavior: ScrollBehavior = "smooth") {
+  const smooth =
+    behavior === "smooth" &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  const target = view === "welcome" ? null : document.getElementById(view)
+  if (target) target.scrollIntoView({ behavior: smooth ? "smooth" : "auto" })
+  else window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" })
+  window.history.replaceState(window.history.state, "", href(view))
+}
 
 /**
  * Page switches animate like a scroll: going to a page lower in the list moves the
@@ -46,96 +53,271 @@ export function setNavDirection(from: View, to: View) {
     VIEWS.indexOf(to) < VIEWS.indexOf(from) ? "up" : "down"
 }
 
+/** What the frame shows for the current page: its nav item and scrim. */
+type Frame = { active: View | null; corner: boolean }
+
+/** The frame for a path, before the page says otherwise (and when prerendering). */
+function frameFor(pathname: string): Frame {
+  if (pathname === "/") return { active: "welcome", corner: true }
+  const app = pathname.replace(/^\/|\/$/g, "")
+  if (app === "cherry" || app === "fuji") return { active: app, corner: false }
+  return { active: null, corner: true }
+}
+
+const FrameContext = createContext<(frame: Frame) => void>(() => {})
+
 /**
- * Page frame: the nav is a rail down the left edge on wide screens and a dock
- * along the bottom on narrow ones (the same links, restyled in app.css), over
- * the Lumen backdrop. `corner` pages pin short content to the bottom-right with a
- * corner fade; the others dim the backdrop so longer text stays readable.
+ * Tells the frame which nav item is current (null outside the nav, like the
+ * 404) and whether the scrim is the corner fade. Set before paint, so a page
+ * switch never shows the previous page's state.
  */
-export function SiteFrame({
-  active,
-  children,
-  corner = false,
-}: {
-  /** The current page, or null on pages outside the nav (the 404). */
-  active: View | null
-  children: ReactNode
-  corner?: boolean
-}) {
+export function useFrame(active: View | null, corner = false) {
+  const setFrame = useContext(FrameContext)
+  useLayoutEffect(
+    () => setFrame({ active, corner }),
+    [setFrame, active, corner]
+  )
+}
+
+/**
+ * Page frame, in the root layout so it stays put across pages: the backdrop
+ * keeps playing, the nav's highlight slides and the page tag ticks over when
+ * the page changes. The nav is a box at the top left on wide screens and along
+ * the bottom on narrow ones (the same links, restyled in app.css), over the
+ * Lumen backdrop. The scrim keeps text readable: `corner` fades the page surface
+ * in behind the bottom-right corner (for the Welcome and About text); otherwise
+ * the whole backdrop is dimmed. Pages set both with useFrame; on the home page
+ * they follow the section in view, crossfading between the two.
+ */
+export function SiteFrame({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const [frame, setFrame] = useState<Frame>(() => frameFor(pathname))
+  const { active, corner } = frame
   return (
-    <div id="top" className="site-frame">
-      <LumenBackdrop />
+    <FrameContext.Provider value={setFrame}>
       <div
-        className={corner ? "site-scrim site-scrim-corner" : "site-scrim"}
-        aria-hidden="true"
-      />
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
-      <aside className="site-sidebar" aria-label="Site">
-        <SidebarPanels active={active} />
-      </aside>
-      <div className="site-main">
-        <main id="main">{children}</main>
+        id="top"
+        className="site-frame"
+        data-scrim={corner ? "corner" : "dim"}
+      >
+        <LumenBackdrop />
+        <div className="site-scrim site-scrim-corner" aria-hidden="true" />
+        <div className="site-scrim site-scrim-dim" aria-hidden="true" />
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <aside className="site-sidebar" aria-label="Site">
+          <SiteNav active={active} />
+        </aside>
+        {active && <PageTag active={active} />}
+        <div className="site-main">
+          <main id="main">{children}</main>
+        </div>
       </div>
+    </FrameContext.Provider>
+  )
+}
+
+/**
+ * The current page's icon and name, written up the bottom-left corner (the
+ * blossom and "inane.tools" for the top of the home page). When the page
+ * changes, the old name stays a moment so its letters can tick out while the
+ * new ones tick in. Screen readers already get the page from the nav's
+ * aria-current, so this is hidden from them.
+ */
+function PageTag({ active }: { active: View }) {
+  const label = active === "welcome" ? "inane.tools" : LABELS[active]
+  const [leaving, setLeaving] = useState<{ label: string; id: number } | null>(
+    null
+  )
+  const shown = useRef(label)
+  useEffect(() => {
+    if (shown.current === label) return
+    setLeaving({ label: shown.current, id: Date.now() })
+    shown.current = label
+    // Gone once its last letter has rolled out.
+    const timer = setTimeout(
+      () => setLeaving(null),
+      TICK_OUT_MS + TICK_STAGGER_MS * 16
+    )
+    return () => clearTimeout(timer)
+  }, [label])
+
+  // The box grows or shrinks to the new name: the ticker's length follows the
+  // incoming word (measured, so it stays right once the font loads), and the
+  // CSS eases between lengths. The first length is set without easing.
+  const incoming = useRef<HTMLSpanElement>(null)
+  const [length, setLength] = useState<number | null>(null)
+  const [sized, setSized] = useState(false)
+  useLayoutEffect(() => {
+    const word = incoming.current
+    if (!word) return
+    const measure = () => setLength(word.getBoundingClientRect().height)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(word)
+    return () => observer.disconnect()
+  }, [label])
+  useEffect(() => {
+    if (length === null || sized) return
+    const frame = requestAnimationFrame(() => setSized(true))
+    return () => cancelAnimationFrame(frame)
+  }, [length, sized])
+
+  return (
+    <div className="page-tag" aria-hidden="true">
+      <span
+        className="ticker"
+        data-sized={sized || undefined}
+        style={length === null ? undefined : { height: length }}
+      >
+        {leaving && (
+          <TickerWord key={`out-${leaving.id}`} text={leaving.label} out />
+        )}
+        <TickerWord key={label} ref={incoming} text={label} />
+      </span>
+      <img
+        key={active === "cherry" || active === "fuji" ? active : "inane"}
+        src={
+          active === "cherry" || active === "fuji"
+            ? `/icons/${active}.webp`
+            : "/inane-mark.webp"
+        }
+        alt=""
+        width={32}
+        height={32}
+      />
     </div>
   )
 }
 
-function SidebarPanels({ active }: { active: View | null }) {
+// Ticker timings, matching the CSS animations.
+const TICK_OUT_MS = 320
+const TICK_STAGGER_MS = 38
+
+function TickerWord({
+  text,
+  out = false,
+  ref,
+}: {
+  text: string
+  out?: boolean
+  ref?: React.Ref<HTMLSpanElement>
+}) {
   return (
-    <>
-      <nav className="sidebar-panel sidebar-nav" aria-label="Main navigation">
-        {VIEWS.map((view) => (
-          <NavRow key={view} view={view} current={active} />
-        ))}
-      </nav>
-    </>
+    <span ref={ref} className="ticker-word" data-out={out || undefined}>
+      {[...text].map((char, i) => (
+        <span
+          key={i}
+          className="ticker-char"
+          style={{ "--i": i } as React.CSSProperties}
+        >
+          {char}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * Welcome and About (as numbers), then the apps. One indicator tile marks the
+ * current item and slides between items as the page or the home scroll changes.
+ */
+function SiteNav({ active }: { active: View | null }) {
+  const nav = useRef<HTMLElement>(null)
+  const [indicator, setIndicator] = useState<{
+    x: number
+    y: number
+    placed: boolean
+  } | null>(null)
+  useEffect(() => {
+    const element = nav.current
+    if (!element) return
+    const place = () => {
+      const row = element.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!row) return setIndicator(null)
+      setIndicator((previous) => ({
+        x: row.offsetLeft + row.offsetWidth / 2,
+        y: row.offsetTop + row.offsetHeight / 2,
+        // The first placement jumps; later ones slide.
+        placed: previous !== null,
+      }))
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [active])
+  return (
+    <nav ref={nav} className="site-nav" aria-label="Main navigation">
+      {VIEWS.map((view) => (
+        <NavRow key={view} view={view} current={active} />
+      ))}
+      <span
+        className="nav-indicator"
+        aria-hidden="true"
+        data-visible={indicator ? "" : undefined}
+        data-placed={indicator?.placed ? "" : undefined}
+        style={
+          indicator
+            ? ({
+                "--indicator-x": `${indicator.x}px`,
+                "--indicator-y": `${indicator.y}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
+      />
+    </nav>
   )
 }
 
 function NavRow({ view, current }: { view: View; current: View | null }) {
+  const { pathname } = useLocation()
   const active = view === current
   return (
     <Link
       to={href(view)}
       preventScrollReset
       viewTransition
-      className="sidebar-row"
+      className={`nav-item nav-item-${view}`}
       aria-current={active ? "page" : undefined}
       onClick={(event) => {
-        // Already here: no navigation and no page animation.
-        if (active) event.preventDefault()
-        else if (current) setNavDirection(current, view)
+        // On the home page every view is a section of the same scroll: glide
+        // there instead of navigating.
+        if (pathname === "/") {
+          event.preventDefault()
+          scrollToView(view)
+        } else if (current) setNavDirection(current, view)
       }}
     >
-      <span className="sidebar-art">
+      <span className="nav-art">
         <NavArt view={view} />
       </span>
-      <span className="sidebar-row-text">
-        <span className="sidebar-row-title">{LABELS[view]}</span>
-        {view !== "welcome" && <ReleaseLine app={view} />}
+      <span className="nav-label">
+        <span className="nav-label-title">{LABELS[view]}</span>
+        {(view === "cherry" || view === "fuji") && <ReleaseLine app={view} />}
       </span>
     </Link>
   )
 }
 
 function NavArt({ view }: { view: View }) {
-  if (view === "welcome")
-    return <img src="/inane-mark.webp" alt="" width={32} height={30} />
+  // The pages that aren't apps are numbered.
+  if (view === "welcome") return <span className="nav-number">1</span>
+  if (view === "about") return <span className="nav-number">2</span>
   return <img src={`/icons/${view}.webp`} alt="" width={32} height={32} />
 }
 
 function ReleaseLine({ app }: { app: AppId }) {
   const release = useRelease(app)
   return (
-    <span className="sidebar-row-meta">
+    <span className="nav-label-meta">
       {release.version} {release.codename}
     </span>
   )
 }
 
-/** GitHub, X and Bluesky as plain icon links. */
+/** GitHub, X and YouTube as plain icon links. */
 export function SocialLinks() {
   return (
     <nav className="social-links" aria-label="Social links">
@@ -156,15 +338,6 @@ export function SocialLinks() {
         className="social-link"
       >
         <XIcon className="size-[18px]" aria-hidden="true" />
-      </a>
-      <a
-        href={site.maker.bluesky}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="inane.tools on Bluesky"
-        className="social-link"
-      >
-        <FaBluesky className="size-5" aria-hidden="true" />
       </a>
       <a
         href={site.maker.youtube}

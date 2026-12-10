@@ -18,13 +18,13 @@ function fixture(project, name, names) {
   }
 }
 
-test("Board uses the canonical tag and its repository codename", () => {
+test("A short release title uses the canonical tag and the repository codename", () => {
   const release = parseRelease(
-    "board",
-    fixture("board", "1.0 Tottori", ["Board_1.0.0_x64-setup.exe"])
+    "cherry",
+    fixture("cherry", "1.0 Utashinai", ["Cherry-Setup-1.0.0-x64.exe"])
   )
-  assert.equal(release.label, "v1.0.0 Tottori")
-  assert.match(release.downloads.windows, /Board_1\.0\.0_x64-setup\.exe$/)
+  assert.equal(release.label, "v1.0.0 Utashinai")
+  assert.match(release.downloads.windows, /Cherry-Setup-1\.0\.0-x64\.exe$/)
 })
 test("Cherry maps actual assets to the right platform and excludes updater metadata", () => {
   const release = parseRelease(
@@ -53,7 +53,7 @@ test("A new release with fewer assets never inherits old or fabricated downloads
   assert.equal(release.downloads.flatpak, undefined)
 })
 test("Rejects draft, prerelease, missing assets and malformed responses", () => {
-  const valid = fixture("board", "1.0 Tottori", ["Board_1.0.0_x64-setup.exe"])
+  const valid = fixture("cherry", "1.0 Utashinai", ["Cherry-Setup-1.0.0-x64.exe"])
   for (const payload of [
     null,
     {},
@@ -62,26 +62,26 @@ test("Rejects draft, prerelease, missing assets and malformed responses", () => 
     { ...valid, assets: [] },
     { ...valid, tag_name: "nightly" },
   ])
-    assert.throws(() => parseRelease("board", payload))
+    assert.throws(() => parseRelease("cherry", payload))
 })
 test("Rejects asset URLs from another host, repo, tag or incomplete uploads", () => {
-  const valid = fixture("board", "1.0 Tottori", ["Board_1.0.0_x64-setup.exe"])
+  const valid = fixture("cherry", "1.0 Utashinai", ["Cherry-Setup-1.0.0-x64.exe"])
   for (const browser_download_url of [
     "https://example.com/setup.exe",
-    valid.assets[0].browser_download_url.replace("/board/", "/other/"),
+    valid.assets[0].browser_download_url.replace("/cherry/", "/other/"),
     valid.assets[0].browser_download_url.replace(
       "download/v1.0.0/",
       "download/v0.9.0/"
     ),
   ])
     assert.throws(() =>
-      parseRelease("board", {
+      parseRelease("cherry", {
         ...valid,
         assets: [{ ...valid.assets[0], browser_download_url }],
       })
     )
   assert.throws(() =>
-    parseRelease("board", {
+    parseRelease("cherry", {
       ...valid,
       assets: [{ ...valid.assets[0], state: "new" }],
     })
@@ -97,8 +97,8 @@ function memoryStorage(initial = null) {
     },
   }
 }
-const payload = fixture("board", "1.0 Tottori", ["Board_1.0.0_x64-setup.exe"])
-const fallback = parseRelease("board", payload)
+const payload = fixture("cherry", "1.0 Utashinai", ["Cherry-Setup-1.0.0-x64.exe"])
+const fallback = parseRelease("cherry", payload)
 
 test("Loads and caches a release, then reuses it without another API request", async () => {
   const storage = memoryStorage()
@@ -107,12 +107,12 @@ test("Loads and caches a release, then reuses it without another API request", a
     requests++
     return { ok: true, json: async () => payload }
   }
-  const first = await loadRelease("board", fallback, {
+  const first = await loadRelease("cherry", fallback, {
     fetch,
     storage,
     now: () => 1000,
   })
-  const second = await loadRelease("board", fallback, {
+  const second = await loadRelease("cherry", fallback, {
     fetch,
     storage,
     now: () => 2000,
@@ -123,7 +123,7 @@ test("Loads and caches a release, then reuses it without another API request", a
 test("Expired cache refreshes and rate limiting preserves the previous valid release", async () => {
   const storage = memoryStorage(JSON.stringify({ timestamp: 0, payload }))
   const result = await loadRelease(
-    "board",
+    "cherry",
     { ...fallback, label: "old bundled fallback" },
     {
       storage,
@@ -131,10 +131,10 @@ test("Expired cache refreshes and rate limiting preserves the previous valid rel
       fetch: async () => ({ ok: false, status: 403 }),
     }
   )
-  assert.equal(result.label, "v1.0.0 Tottori")
+  assert.equal(result.label, "v1.0.0 Utashinai")
 })
 test("Network failure with no cache preserves bundled downloads", async () => {
-  const result = await loadRelease("board", fallback, {
+  const result = await loadRelease("cherry", fallback, {
     storage: memoryStorage(),
     fetch: async () => {
       throw new Error("offline")
@@ -144,7 +144,7 @@ test("Network failure with no cache preserves bundled downloads", async () => {
 })
 test("Blocked storage never prevents a successful GitHub update", async () => {
   const result = await loadRelease(
-    "board",
+    "cherry",
     { ...fallback, label: "old" },
     {
       storage: {
@@ -158,22 +158,22 @@ test("Blocked storage never prevents a successful GitHub update", async () => {
       fetch: async () => ({ ok: true, json: async () => payload }),
     }
   )
-  assert.equal(result.label, "v1.0.0 Tottori")
+  assert.equal(result.label, "v1.0.0 Utashinai")
 })
 
 function versioned(project, version, title = version) {
   return JSON.parse(
     JSON.stringify(
       fixture(project, title, [
-        project === "board"
-          ? "Board_1.0.0_x64-setup.exe"
+        project === "fuji"
+          ? "fuji-windows-x86_64-setup.exe"
           : "Cherry-Setup-1.0.0-x64.exe",
       ])
     ).replaceAll("v1.0.0", version)
   )
 }
-function sourceFor(project, names) {
-  return `const ${project === "cherry" ? "CITY_CODENAMES" : "PREFECTURE_CODENAMES"} = ${JSON.stringify(names)};
+function sourceFor(names) {
+  return `const CITY_CODENAMES = ${JSON.stringify(names)};
 const index = Math.max(0, (major - 1) * 10 + minor);`
 }
 
@@ -191,36 +191,36 @@ test("Repo mappings resolve names without release titles and keep patch codename
     "Mombetsu"
   )
   assert.equal(
-    parseRelease("board", versioned("board", "v1.0.99")).codename,
-    "Tottori"
+    parseRelease("fuji", versioned("fuji", "v1.0.99")).codename,
+    "Kanagawa-oki"
   )
   assert.equal(
-    parseRelease("board", versioned("board", "v1.1.0")).codename,
-    "Shimane"
+    parseRelease("fuji", versioned("fuji", "v1.1.0")).codename,
+    "Gaifū Kaisei"
   )
   assert.equal(
-    parseRelease("board", versioned("board", "v2.0.0")).codename,
-    "Miyazaki"
+    parseRelease("fuji", versioned("fuji", "v2.0.0")).codename,
+    "Hongan-ji"
   )
 })
 test("Release-tag source overrides a bundled mapping or an incorrect release title", () => {
-  const source = sourceFor("board", ["Updated Prefecture", "Next Prefecture"])
+  const source = sourceFor(["Updated City", "Next City"])
   assert.equal(
-    parseRelease("board", payload, source).codename,
-    "Updated Prefecture"
+    parseRelease("cherry", payload, source).codename,
+    "Updated City"
   )
   assert.equal(
-    parseRelease("board", versioned("board", "v1.1.0"), source).codename,
-    "Next Prefecture"
+    parseRelease("cherry", versioned("cherry", "v1.1.0"), source).codename,
+    "Next City"
   )
 })
 test("Malformed or executable source falls back to known repository data", () => {
   for (const source of [
     "not a mapping",
-    sourceFor("board", ["Tottori"]).replace('["Tottori"]', "[runSomething()]"),
-    sourceFor("board", ["Tottori"]).replace("* 10", "* 100"),
+    sourceFor(["Utashinai"]).replace('["Utashinai"]', "[runSomething()]"),
+    sourceFor(["Utashinai"]).replace("* 10", "* 100"),
   ])
-    assert.equal(parseRelease("board", payload, source).codename, "Tottori")
+    assert.equal(parseRelease("cherry", payload, source).codename, "Utashinai")
 })
 test("Fetches mappings from the released tag and preserves them in the cache", async () => {
   const storage = memoryStorage()
@@ -230,43 +230,43 @@ test("Fetches mappings from the released tag and preserves them in the cache", a
     return url.includes("raw.githubusercontent.com")
       ? {
           ok: true,
-          text: async () => sourceFor("board", ["Updated Prefecture"]),
+          text: async () => sourceFor(["Updated City"]),
         }
       : { ok: true, json: async () => payload }
   }
-  const first = await loadRelease("board", fallback, {
+  const first = await loadRelease("cherry", fallback, {
     fetch,
     storage,
     now: () => 1000,
   })
-  const cached = await loadRelease("board", fallback, {
+  const cached = await loadRelease("cherry", fallback, {
     fetch,
     storage,
     now: () => 2000,
   })
-  assert.equal(first.codename, "Updated Prefecture")
+  assert.equal(first.codename, "Updated City")
   assert.deepEqual(cached, first)
   assert.equal(urls.length, 2)
   assert.equal(
     urls[1],
-    "https://raw.githubusercontent.com/inane-tools/board/v1.0.0/src/lib/app/services/release.ts"
+    "https://raw.githubusercontent.com/inane-tools/cherry/v1.0.0/src/lib/app/services/release.ts"
   )
 })
 test("A failed source request never discards a successful release update", async () => {
   const result = await loadRelease(
-    "board",
+    "cherry",
     { ...fallback, version: "v0.9.0" },
     {
       storage: memoryStorage(),
       fetch: async (url) => {
         if (url.includes("raw.githubusercontent.com"))
           throw new Error("source unavailable")
-        return { ok: true, json: async () => versioned("board", "v1.1.0") }
+        return { ok: true, json: async () => versioned("cherry", "v1.1.0") }
       },
     }
   )
   assert.equal(result.version, "v1.1.0")
-  assert.equal(result.codename, "Shimane")
+  assert.equal(result.codename, "Yūbari")
 })
 test("Fuji maps its Windows and Linux assets and reads codenames from release.rs", () => {
   const assets = [

@@ -1,4 +1,4 @@
-@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/onest";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -6,8 +6,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Onest, as in Cherry. */
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -190,26 +191,13 @@
   border-radius: 8px;
   font-size: 13px;
 }
-.release-link {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: 5px;
-  min-height: 32px;
-  margin-top: 8px;
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-.release-link:hover {
-  color: var(--foreground);
-}
 .download-menu {
   z-index: 60;
   min-width: 200px;
   max-width: calc(100vw - 32px);
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: 0 8px 24px #0005;
@@ -220,7 +208,7 @@
   min-height: 44px;
   padding: 8px 12px;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: 0;
   outline: none;
 }
 .download-menu a[data-highlighted] {
@@ -328,6 +316,9 @@ button:focus-visible {
   font-weight: 800;
   line-height: 1.2;
 }
+.release-name {
+  white-space: nowrap;
+}
 .release-codename {
   color: var(--release-codename);
 }
@@ -399,27 +390,25 @@ img.themed-dark {
   }
 }
 
-/* Size the layout to the opaque app window (2772 × 1740), allowing the
-   original image's transparent shadow margins to paint outside its bounds.
-   Both theme assets use the same window bounds: x=112, y=76 in 2996 × 1964. */
+/* Cherry's screenshots (2.4) are the bare window, 1689 × 1097: its corners
+   are already rounded with transparent pixels outside and its outer 1px line
+   is the native Windows 11 border, so nothing is added around it. */
 .cherry-screenshot {
   position: relative;
   width: 100%;
-  aspect-ratio: 2772 / 1740;
+  aspect-ratio: 1689 / 1097;
   border: 0;
   border-radius: 0;
   overflow: visible;
+  background: none;
   box-shadow: none;
 }
 .cherry-screenshot img {
-  position: absolute;
-  width: calc(100% * 2996 / 2772);
-  max-width: none;
-  height: auto;
-  left: calc(-100% * 112 / 2772);
-  top: calc(-100% * 76 / 1740);
+  width: 100%;
+  height: 100%;
   border: 0;
   border-radius: 0;
+  background: none;
   box-shadow: none;
 }
 .cherry-screenshot.cherry-screenshot-light {
@@ -508,130 +497,13 @@ body {
   display: none;
 }
 
-/* Site frame: Cherry-style floating sidebar panels beside the page content. */
+/* Site frame: the nav rail (dock on phones) beside the page content. */
 :root {
   --brand: #ff78c7;
   --brand-text: #c2347f;
 }
 :root.dark {
   --brand-text: #ff8fd0;
-}
-.site-frame {
-  --sidebar-width: 248px;
-}
-.site-sidebar {
-  position: fixed;
-  inset-block: 12px;
-  left: 12px;
-  z-index: 40;
-  display: flex;
-  width: var(--sidebar-width);
-  flex-direction: column;
-  gap: 8px;
-}
-.sidebar-panel {
-  border-radius: 16px;
-  background: var(--card);
-  padding: 8px;
-}
-.sidebar-mark {
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-}
-.sidebar-mark img {
-  width: 32px;
-  height: auto;
-}
-.sidebar-nav {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  overflow-y: auto;
-}
-.sidebar-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  color: var(--muted-foreground);
-  font-size: 13px;
-  transition:
-    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.sidebar-row:hover {
-  background: color-mix(in srgb, var(--foreground) 5%, transparent);
-  color: var(--foreground);
-}
-.sidebar-row[aria-current="page"] {
-  background: color-mix(in srgb, var(--brand) 16%, transparent);
-  color: var(--foreground);
-}
-.sidebar-art {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  overflow: hidden;
-  /* Matches the app icons' corner rounding (about 27% of the square). */
-  border-radius: 27%;
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  font-size: 22px;
-}
-.sidebar-art:has(img) {
-  background: transparent;
-}
-.sidebar-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.sidebar-row[aria-current="page"] .sidebar-art {
-  color: var(--brand-text);
-}
-.sidebar-row-text {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-.sidebar-row-title {
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sidebar-row-meta {
-  overflow: hidden;
-  margin-top: 1px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0.8;
-}
-.sidebar-icon-button {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  color: var(--muted-foreground);
-  font-size: 20px;
-  cursor: pointer;
-  transition:
-    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.sidebar-icon-button:hover {
-  background: color-mix(in srgb, var(--foreground) 6%, transparent);
-  color: var(--foreground);
 }
 .site-main {
   display: flex;
@@ -728,49 +600,6 @@ body {
   margin-top: 20px;
 }
 
-/* The cue for About: bottom centre of the first screen, a slow nudge downward,
-   gone once the page scrolls. */
-.scroll-cue {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  color: var(--muted-foreground);
-  font-size: 13px;
-  font-weight: 600;
-  transform: translateX(-50%);
-  transition:
-    opacity 220ms ease-out,
-    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.scroll-cue:hover {
-  color: var(--foreground);
-}
-.scroll-cue svg {
-  width: 26px;
-  height: 26px;
-  animation: cue-nudge 2.4s ease-in-out infinite;
-}
-.scroll-cue[data-hidden] {
-  opacity: 0;
-  pointer-events: none;
-}
-@keyframes cue-nudge {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(4px);
-  }
-}
-
 .app-view {
   display: flex;
   flex-direction: column;
@@ -788,110 +617,6 @@ body {
   .screen {
     padding: 24px 8px 148px;
   }
-  .scroll-cue {
-    bottom: 84px;
-  }
-}
-
-/* Desktop sidebar: one floating bar, only as tall as its buttons, centred on the
-   left edge. Groups are split by thin rules; labels slide out beside each item on
-   hover or keyboard focus. Narrow screens turn it into a dock (end of file). */
-.site-frame {
-  --sidebar-width: 64px;
-}
-.site-sidebar {
-  top: 8px;
-  bottom: 8px;
-  left: 6px;
-  width: auto;
-  gap: 0;
-  padding: 0 0 0 8px;
-  transform: none;
-}
-/* A wash down the left edge, so the icons stay readable over the backdrop and
-   screenshots; it fades out before the content. */
-.site-sidebar::before {
-  content: "";
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: -1;
-  width: 128px;
-  pointer-events: none;
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--background) 92%, transparent) 0%,
-    color-mix(in srgb, var(--background) 72%, transparent) 40%,
-    transparent 100%
-  );
-}
-.site-sidebar .sidebar-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.site-sidebar .sidebar-panel + .sidebar-panel {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
-.site-sidebar .sidebar-nav {
-  flex: none;
-  overflow: visible;
-}
-.site-sidebar .sidebar-row {
-  position: relative;
-  justify-content: center;
-  width: 48px;
-  min-height: 48px;
-  padding: 0;
-}
-.site-sidebar .sidebar-row-text {
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 14px);
-  z-index: 60;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-4px, -50%);
-  transition:
-    opacity 150ms ease-out,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.site-sidebar .sidebar-row-meta {
-  color: var(--muted-foreground);
-  opacity: 1;
-}
-.site-sidebar .sidebar-row:focus-visible .sidebar-row-text {
-  opacity: 1;
-  transform: translate(0, -50%);
-  transition-delay: 80ms;
-}
-/* Hover labels only with a real pointer: on touch (iPad), :hover sticks after a
-   tap and would leave the label showing. */
-@media (hover: hover) {
-  .site-sidebar .sidebar-row:hover .sidebar-row-text {
-    opacity: 1;
-    transform: translate(0, -50%);
-    transition-delay: 80ms;
-  }
-}
-@media (hover: none) {
-  .site-sidebar .sidebar-row:hover {
-    background: transparent;
-  }
-}
-.site-sidebar .sidebar-row:focus-visible {
-  outline-offset: 2px;
 }
 
 /* Social links: plain icons at the end of About. */
@@ -913,35 +638,6 @@ body {
   color: var(--foreground);
 }
 
-/* Current page on the rail: a small arrow at the left pointing at its icon,
-   instead of a filled row. */
-.site-sidebar .sidebar-row[aria-current="page"] {
-  background: transparent;
-}
-.site-sidebar .sidebar-row[aria-current="page"]:hover {
-  background: color-mix(in srgb, var(--foreground) 5%, transparent);
-}
-.site-sidebar .sidebar-row::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -10px;
-  width: 7px;
-  height: 7px;
-  border-top: 2px solid var(--foreground);
-  border-right: 2px solid var(--foreground);
-  border-radius: 1px;
-  opacity: 0;
-  transform: translate(-4px, -50%) rotate(45deg);
-  transition:
-    opacity 150ms ease-out,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.site-sidebar .sidebar-row[aria-current="page"]::before {
-  opacity: 1;
-  transform: translate(0, -50%) rotate(45deg);
-}
-
 /* Page switches: a faux scroll. Each view has its own transition name, so the old
    page leaves from where it was and the new one arrives where it belongs. Going
    down the nav, content moves up; going up, it moves down. */
@@ -956,9 +652,6 @@ body {
 }
 .page-view-fuji {
   view-transition-name: page-fuji;
-}
-.page-view-board {
-  view-transition-name: page-board;
 }
 .page-view-about {
   view-transition-name: page-about;
@@ -1036,7 +729,7 @@ body {
   max-width: none;
 }
 
-/* Home Cherry and Board views: the screenshot is capped by the window height so
+/* Home Cherry and Fuji views: the screenshot is capped by the window height so
    the info below it always fits, the pair is centred, and the info is
    right-aligned under the screenshot. */
 .app-view {
@@ -1047,21 +740,34 @@ body {
   justify-content: center;
   gap: 20px;
 }
-.app-view-cherry {
-  --view-w: calc(var(--shot-h) * 2772 / 1740);
-}
-.app-view-board,
+.app-view-cherry,
 .app-view-fuji {
-  --view-w: calc(var(--shot-h) * 2772 / 1740);
+  --view-w: calc(var(--shot-h) * 1689 / 1097);
 }
 /* Fuji's library: the capture for the current theme, as wide as Cherry's window.
    Its capture is a little taller than Cherry's frame, so the bottom (more photo
    rows) is cropped to fit. */
 .fuji-preview {
-  aspect-ratio: 2772 / 1740;
+  aspect-ratio: 1689 / 1097;
+}
+/* Framed like Cherry's window: the same flat 1px edge colours the image script
+   paints on Cherry's (DARK_EDGE / LIGHT_EDGE in scripts/optimize-images.mjs) and
+   its corner rounding, scaled with the window (about 11px at 1689 wide). The
+   frame clips the capture. */
+:root {
+  --window-edge: rgb(196 190 200);
+}
+:root.dark {
+  --window-edge: rgb(58 53 64);
+}
+.app-view .fuji-preview {
+  box-sizing: border-box;
+  border: 1px solid var(--window-edge);
+  border-radius: calc(100% * 11 / 1689) / calc(100% * 11 / 1097);
 }
 .app-view .fuji-preview img {
   height: 100%;
+  border-radius: 0;
   object-fit: cover;
   object-position: top;
 }
@@ -1073,14 +779,6 @@ body {
 }
 .dark .app-view .fuji-preview.themed-dark {
   display: flex;
-}
-.board-preview {
-  aspect-ratio: 2772 / 1740;
-}
-.app-view .board-preview img {
-  width: auto;
-  height: 100%;
-  margin-inline: auto;
 }
 .app-view > .product-preview {
   flex: none;
@@ -1115,14 +813,6 @@ body {
       100svh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
     );
   }
-}
-
-/* Rail layout: the blossom (home) at the top, the apps at the bottom. */
-.site-sidebar .sidebar-nav {
-  height: 100%;
-}
-.site-sidebar .sidebar-nav > :first-child {
-  margin-bottom: auto;
 }
 
 /* The description sits under the app name, where the version line used to be. */
@@ -1191,7 +881,7 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* Features without a screenshot (and all of Board's): a list in columns,
+/* Features without a screenshot: a list in columns,
    divided by rules. */
 .feature-list {
   display: grid;
@@ -1368,79 +1058,14 @@ body {
   }
 }
 
-/* Narrow screens: the rail becomes a dock along the bottom, with the same links:
-   the blossom on the left, the apps on the right, a caret under the current page
-   pointing up at it, and a wash fading up behind it. Labels stay for screen
-   readers only. */
-@media (max-width: 767px) {
-  .site-sidebar {
-    inset: auto 0 0;
-    padding: 0 16px calc(10px + env(safe-area-inset-bottom));
-  }
-  .site-sidebar::before {
-    inset: auto 0 0;
-    width: auto;
-    height: 128px;
-    background: linear-gradient(
-      to top,
-      color-mix(in srgb, var(--background) 92%, transparent) 0%,
-      color-mix(in srgb, var(--background) 72%, transparent) 45%,
-      transparent 100%
-    );
-  }
-  .site-sidebar .sidebar-panel {
-    flex-direction: row;
-    width: 100%;
-  }
-  .site-sidebar .sidebar-nav {
-    height: auto;
-  }
-  .site-sidebar .sidebar-nav > :first-child {
-    margin-right: auto;
-    margin-bottom: 0;
-  }
-  .site-sidebar .sidebar-row-text {
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    opacity: 0;
-  }
-  .site-sidebar .sidebar-row::before {
-    top: auto;
-    bottom: -6px;
-    left: 50%;
-    transform: translate(-50%, 4px) rotate(-45deg);
-  }
-  .site-sidebar .sidebar-row[aria-current="page"]::before {
-    transform: translate(-50%, 0) rotate(-45deg);
-  }
-}
-
 /* iOS Safari safe areas (with viewport-fit=cover): keep the rail, dock and content
    clear of the notch and rounded corners in landscape and the home indicator at
    the bottom. The insets are 0 everywhere else. */
-.site-sidebar {
-  left: calc(6px + env(safe-area-inset-left));
-}
-.site-sidebar::before {
-  width: calc(128px + env(safe-area-inset-left));
-}
 .site-main {
   padding-right: calc(12px + env(safe-area-inset-right));
   padding-left: calc(var(--sidebar-width) + 24px + env(safe-area-inset-left));
 }
 @media (max-width: 767px) {
-  .site-sidebar {
-    left: 0;
-    padding-right: calc(16px + env(safe-area-inset-right));
-    padding-left: calc(16px + env(safe-area-inset-left));
-  }
-  .site-sidebar::before {
-    width: auto;
-    height: calc(128px + env(safe-area-inset-bottom));
-  }
   .site-main {
     padding: calc(8px + env(safe-area-inset-top))
       calc(8px + env(safe-area-inset-right))
@@ -1452,9 +1077,6 @@ body {
   }
   .screen {
     padding-bottom: calc(148px + env(safe-area-inset-bottom));
-  }
-  .scroll-cue {
-    bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1569,22 +1191,22 @@ body {
 }
 
 @media (max-width: 767px) {
-  /* Within thumb reach: the bar sits just above the dock instead of at the top. */
+  /* Within thumb reach: the bar sits just above the nav box instead of at the top. */
+  /* The nav box is 56px tall at 12px from the bottom; this sits 8px above it,
+     lined up with its sides. */
   .app-bar {
     position: fixed;
     top: auto;
-    right: calc(8px + env(safe-area-inset-right));
-    bottom: calc(66px + env(safe-area-inset-bottom));
-    left: calc(8px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    left: calc(12px + env(safe-area-inset-left));
     z-index: 41;
     width: auto;
     gap: 8px;
     margin: 0;
-    padding: 6px;
-    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.18);
   }
   .site-main:has(.app-bar) {
-    padding-bottom: calc(136px + env(safe-area-inset-bottom));
+    padding-bottom: calc(152px + env(safe-area-inset-bottom));
   }
   /* The bar is at the bottom here, so the page starts with the about text. */
   .app-page > .app-intro {
@@ -1661,4 +1283,808 @@ body {
 }
 .screen-content .not-found-back:hover svg {
   transform: translateX(3px);
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────────────
+   Wide screens: a square-cornered box floating just off the top-left corner
+   (the page background in light mode, the card grey in dark mode, as the app
+   bar), with a hairline border and a soft shadow. The
+   pages that aren't apps (1 Welcome, 2 About) sit at the top as numbers, then
+   the apps. Labels
+   slide out beside each item on hover or keyboard focus.
+   The current item gets a brand-tinted tile behind its icon, which slides (with
+   a slight overshoot) between items as the page or the home scroll changes. */
+.site-frame {
+  /* The box (44px items, 5px padding, 1px border) and its 12px offset. */
+  --sidebar-width: 68px;
+  --rail-surface: var(--background);
+}
+.dark .site-frame {
+  --rail-surface: var(--card);
+}
+.site-sidebar {
+  position: fixed;
+  top: 12px;
+  left: calc(12px + env(safe-area-inset-left));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid var(--border);
+  background: var(--rail-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 10px 30px rgb(0 0 0 / 0.12);
+}
+.site-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.nav-item {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-item:focus-visible {
+  outline-offset: 2px;
+}
+.nav-art {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  /* Matches the app icons' corner rounding (about 27% of the square). */
+  border-radius: 27%;
+  transition:
+    opacity 180ms ease-out,
+    filter 180ms ease-out,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Welcome and About are numbers, set like the Welcome heading. */
+.nav-number {
+  color: var(--foreground);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.nav-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Items you are not on sit back a little. */
+.nav-item:not([aria-current="page"]) .nav-art {
+  opacity: 0.72;
+  filter: saturate(0.6);
+}
+.nav-item:is(:hover, :focus-visible) .nav-art {
+  opacity: 1;
+  filter: none;
+}
+.nav-item:active .nav-art {
+  transform: scale(0.92);
+}
+@media (hover: hover) {
+  .nav-item:not([aria-current="page"]):hover {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+}
+
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 44px;
+  height: 44px;
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 32%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(
+    calc(var(--indicator-x, 22px) - 50%),
+    calc(var(--indicator-y, 22px) - 50%)
+  );
+  transition: opacity 200ms ease-out;
+}
+.nav-indicator[data-visible] {
+  opacity: 1;
+}
+.nav-indicator[data-placed] {
+  transition:
+    opacity 200ms ease-out,
+    transform 460ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator[data-placed] {
+    transition: opacity 200ms ease-out;
+  }
+}
+
+.nav-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 14px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-4px, -50%);
+  transition:
+    opacity 150ms ease-out,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-label-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.nav-label-meta {
+  margin-top: 1px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.nav-item:focus-visible .nav-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+  transition-delay: 80ms;
+}
+/* Hover labels only with a real pointer: on touch (iPad), :hover sticks after a
+   tap and would leave the label showing. */
+@media (hover: hover) {
+  .nav-item:hover .nav-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+    transition-delay: 80ms;
+  }
+}
+
+/* Narrow screens: the nav box floats along the bottom instead, the same square
+   box as on wide screens (border, surface, shadow, 5px padding, 44px items),
+   12px in from the bottom-left corner and just as wide as its buttons: the
+   numbers and then the apps in one row. Labels stay for screen readers only. */
+@media (max-width: 767px) {
+  .site-sidebar {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: calc(12px + env(safe-area-inset-left));
+    flex-direction: row;
+    transform: none;
+  }
+  .site-nav {
+    width: 100%;
+    flex-direction: row;
+  }
+  .nav-label {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+  }
+}
+
+/* The page scrim follows the home scroll: the corner fade behind Welcome and
+   About, the full dim behind the apps, crossfading between them. */
+.site-scrim {
+  transition: opacity 500ms ease-out;
+}
+.site-frame[data-scrim="corner"] .site-scrim-dim,
+.site-frame[data-scrim="dim"] .site-scrim-corner {
+  opacity: 0;
+}
+
+/* Cherry and Fuji on the home scroll: each a screen of its own after About,
+   its screenshot and info centred in the window. */
+.home-screens .screen-app {
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px;
+  text-align: left;
+}
+.screen-app .app-view {
+  min-height: 0;
+}
+@media (max-width: 767px) {
+  .home-screens .screen-app {
+    padding: calc(16px + env(safe-area-inset-top)) 0
+      calc(88px + env(safe-area-inset-bottom));
+  }
+  .screen-app .app-view {
+    min-height: 0;
+  }
+}
+
+/* The page tag: a box like the nav's in the bottom-left corner, naming the
+   current page (or home section) in vertical text that reads bottom to top,
+   set like the Welcome heading (extra bold, tight, lowercase), with its icon
+   at the foot where the name starts. When the page changes, the name ticks
+   over letter by letter (each old letter rolls out sideways as the new one
+   rolls in behind it, one after another up the word) and the box eases to
+   the new name's length. Wide screens only; the
+   dock marks the page on phones. */
+.page-tag {
+  position: fixed;
+  bottom: 12px;
+  left: calc(12px + env(safe-area-inset-left));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 56px;
+  padding: 18px 0 11px;
+  border: 1px solid var(--border);
+  background: var(--rail-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 10px 30px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+}
+.page-tag img {
+  width: 32px;
+  height: 32px;
+  border-radius: 27%;
+  object-fit: contain;
+  animation: page-tag-icon 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes page-tag-icon {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+/* Both words share one cell; the column clips letters as they roll across
+   and as the box shrinks to a shorter name. Its length is set from the
+   incoming word and eased, so the box grows and shrinks with the name. */
+.ticker {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-transform: lowercase;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.ticker[data-sized] {
+  transition: height 520ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ticker-word {
+  grid-area: 1 / 1;
+  /* Its own length (not the cell's), so it can be measured. */
+  justify-self: start;
+}
+/* Each letter rolls in from one side with a soft overshoot, unblurring and
+   fading up as it lands; the old letters roll on out the other side, blurring
+   and fading. Both ripple up the word, the new name a beat behind. */
+.ticker-char {
+  display: inline-block;
+  animation: ticker-in 560ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+  animation-delay: calc(120ms + var(--i) * 38ms);
+}
+.ticker-word[data-out] .ticker-char {
+  animation: ticker-out 320ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation-delay: calc(var(--i) * 38ms);
+}
+@keyframes ticker-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    translate: -100% 0;
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes ticker-out {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+    translate: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-tag img,
+  .ticker-char {
+    animation: none;
+  }
+  .ticker[data-sized] {
+    transition: none;
+  }
+  .ticker-word[data-out] {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .page-tag {
+    display: none;
+  }
+}
+
+/* Welcome and About on wide windows: the text gets a wider measure and sits a
+   little further in from the corner as the window grows, capped so it never
+   drifts far from it. */
+@media (min-width: 768px) {
+  .home-screens .screen:not(.screen-app) {
+    padding: clamp(40px, 7vh, 88px) clamp(28px, 5vw, 96px);
+  }
+  .home-screens .screen:not(.screen-app) .screen-content {
+    max-width: clamp(560px, 44vw, 760px);
+  }
+}
+
+/* ── App sections on the home scroll ──────────────────────────────────────
+   Set like the rest of the home page: the screenshot (with the boxes' soft
+   shadow, following the window's own rounded shape), then the app's name in the
+   Welcome heading's type with its description in the About text's, on the left;
+   the downloads on the right as square boxes like the nav, the release line
+   under them. */
+.screen-app .product-preview {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.06))
+    drop-shadow(0 14px 36px rgb(0 0 0 / 0.16));
+}
+.screen-app .app-view > .product-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 24px;
+  padding: 4px 2px 0;
+}
+/* Icon beside the name and description, with chips naming the platforms it
+   runs on at the right end of that row; the buttons follow underneath, right-aligned with
+   "Learn more" last. */
+.screen-app .product-bottom > .product-heading {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 0;
+}
+.screen-app .product-heading > img {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+}
+.screen-app .product-heading .product-release-title {
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.screen-app .product-heading .product-release-title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.screen-app .product-heading .product-description {
+  max-width: 56ch;
+  margin-top: 10px;
+  text-wrap: pretty;
+  color: var(--foreground);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.screen-app .product-actions {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+}
+/* Square boxes, like the nav: the main download solid, the rest on the rail's
+   surface with its hairline border. */
+.screen-app :is(.download-button, .project-icon-link) {
+  min-height: 44px;
+  border-radius: 0;
+}
+.screen-app .download-button:not([data-variant="default"]),
+.screen-app .project-icon-link {
+  border: 1px solid var(--border);
+  background: var(--rail-surface);
+  color: var(--foreground);
+}
+.screen-app .download-button:not([data-variant="default"]):hover,
+.screen-app .project-icon-link:hover {
+  background: color-mix(in srgb, var(--rail-surface), var(--foreground) 6%);
+}
+.screen-app .download-button {
+  padding-inline: 14px;
+  font-weight: 600;
+}
+/* "Learn more" is a box like the others, tinted with the brand like the nav's
+   current item so it reads as the way in. */
+/* On its own at the left of the button row, under the app icon; the
+   downloads stay at the right. */
+.screen-app .project-learn-more {
+  order: -1;
+  gap: 6px;
+  margin: 0 auto 0 0;
+  padding: 0 12px 0 14px;
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--border));
+  border-radius: 0;
+  background: color-mix(in srgb, var(--rail-surface), var(--brand) 14%);
+  color: var(--brand-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.screen-app .project-learn-more:hover {
+  border-color: color-mix(in srgb, var(--brand) 60%, var(--border));
+  background: color-mix(in srgb, var(--rail-surface), var(--brand) 24%);
+  color: var(--brand-text);
+}
+.screen-app .download-note {
+  order: 2;
+  text-align: right;
+}
+.screen-app .platform-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-self: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  /* Centred on the first line of the name. */
+  padding-top: calc((clamp(30px, 3vw, 40px) * 1.08 - 28px) / 2);
+  list-style: none;
+}
+/* Small square chips on the rail's surface, like the buttons below. */
+.screen-app .platform-chip {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  background: var(--rail-surface);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Phones and narrow windows: one column, the downloads under the description. */
+@media (max-width: 900px) {
+  .screen-app .app-view > .product-bottom {
+    row-gap: 12px;
+  }
+  .screen-app .product-bottom > .product-heading {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .screen-app .product-heading > img {
+    width: 56px;
+    height: 56px;
+  }
+  .screen-app .product-actions {
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+  /* Phones: after the downloads, on its own line. */
+  .screen-app .project-learn-more {
+    order: 1;
+    margin: 0;
+  }
+  .screen-app .download-note {
+    text-align: left;
+  }
+  /* Top right, level with the app icon above the name, so the name and
+     description keep the full width. */
+  .screen-app .app-view > .product-bottom {
+    position: relative;
+  }
+  .screen-app .platform-chips {
+    position: absolute;
+    top: 14px;
+    right: 2px;
+    padding-top: 0;
+  }
+}
+
+/* Cherry's name, now and then in another language (see CherryName). The words
+   share one cell; the one showing fades and unblurs in while the last one
+   blurs away, and the box eases to its width. */
+.cherry-name {
+  display: inline-block;
+}
+.cherry-name-words {
+  display: inline-grid;
+  vertical-align: bottom;
+  /* Cut off at the box's right edge (only there), so a wider word never runs
+     over the version while the box eases to its width. */
+  clip-path: inset(-0.5em 0 -0.5em -0.5em);
+}
+.cherry-name-words[data-sized] {
+  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cherry-name-word {
+  grid-area: 1 / 1;
+  justify-self: start;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(6px);
+  scale: 0.96;
+  transition:
+    opacity 300ms ease,
+    filter 300ms ease,
+    scale 300ms ease;
+}
+.cherry-name-word[data-shown] {
+  opacity: 1;
+  filter: none;
+  scale: none;
+  transition:
+    opacity 420ms 140ms ease,
+    filter 420ms 140ms ease,
+    scale 560ms 140ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cherry-name-words[data-sized],
+  .cherry-name-word,
+  .cherry-name-word[data-shown] {
+    transition: opacity 200ms ease;
+    filter: none;
+    scale: none;
+  }
+}
+
+/* App pages, in the nav's style: the bar is a square box like the nav (same
+   top, height, border, surface and shadow), its buttons square boxes like the
+   home views', and the cards below lose their rounding for hairline-bordered
+   squares on the same surface. */
+.app-bar {
+  top: calc(12px + env(safe-area-inset-top));
+  gap: 10px;
+  margin-top: 0;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--rail-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 10px 30px rgb(0 0 0 / 0.12);
+}
+.app-bar-back {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--rail-surface);
+  color: var(--foreground);
+}
+.app-bar-back:hover {
+  background: color-mix(in srgb, var(--rail-surface), var(--foreground) 6%);
+}
+.app-bar > img {
+  width: 36px;
+  height: 36px;
+}
+.app-bar-title h1 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.app-bar :is(.download-button, .project-icon-link) {
+  min-height: 44px;
+  height: 44px;
+  border-radius: 0;
+}
+.app-bar .download-button {
+  padding: 0 14px;
+  font-weight: 600;
+}
+.app-bar .project-icon-link {
+  width: 44px;
+}
+.app-bar .download-button:not([data-variant="default"]),
+.app-bar .project-icon-link {
+  border: 1px solid var(--border);
+  background: var(--rail-surface);
+  color: var(--foreground);
+}
+.app-bar .download-button:not([data-variant="default"]):hover,
+.app-bar .project-icon-link:hover {
+  background: color-mix(in srgb, var(--rail-surface), var(--foreground) 6%);
+}
+@container app-bar (max-width: 560px) {
+  .app-bar .download-button {
+    width: 44px;
+  }
+}
+
+.app-disclaimer {
+  border: 1px solid color-mix(in srgb, var(--amber-title) 30%, transparent);
+  border-radius: 0;
+}
+
+.feature-row img {
+  border-radius: 0;
+  outline: 0;
+  border: 1px solid var(--border);
+}
+
+.faq .faq-item {
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--rail-surface);
+}
+.faq .faq-item:hover,
+.faq .faq-item[data-state="open"] {
+  background: color-mix(in srgb, var(--rail-surface), var(--foreground) 5%);
+}
+.faq .faq-item[data-state="open"] {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+}
+.faq .faq-question {
+  border-radius: 0;
+}
+.faq .faq-question[aria-expanded="true"] svg:first-of-type {
+  color: var(--brand-text);
+}
+
+/* Phones: the bar stays fixed just above the nav box (see above). */
+@media (max-width: 767px) {
+  .app-bar {
+    top: auto;
+  }
+}
+
+/* Features, made to show off: each screenshot large, with a soft glow of the
+   brand colour behind it and a hairline square frame; beside it optional tags
+   ("New in …", "Experimental") and the title set like the home views'.
+   Rows alternate sides. Features without a screenshot follow as a grid of
+   square boxes, like the FAQ cards. */
+.feature-showcase {
+  gap: clamp(72px, 9vw, 128px);
+}
+.feature-row {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: clamp(32px, 4.5vw, 64px);
+}
+.feature-row:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+}
+.feature-row:nth-child(even) .feature-image {
+  order: 1;
+}
+.feature-image {
+  position: relative;
+  isolation: isolate;
+}
+.feature-image::before {
+  content: "";
+  position: absolute;
+  inset: 8% 6%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--brand) 38%, transparent),
+    transparent
+  );
+  filter: blur(48px);
+  opacity: 0.7;
+}
+/* No display here: .themed-light / .themed-dark hide the other theme's copy. */
+.feature-row .feature-image img {
+  vertical-align: top;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--window-edge);
+  border-radius: 0;
+  outline: 0;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.08),
+    0 24px 60px rgb(0 0 0 / 0.22);
+}
+.feature-row:nth-child(even) img {
+  order: 0;
+}
+.feature-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.app-section .feature-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--border));
+  background: color-mix(in srgb, var(--rail-surface), var(--brand) 14%);
+  color: var(--brand-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+.feature-row h3 {
+  margin-bottom: 12px;
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.feature-row .feature-text > p:last-child {
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.feature-showcase + .feature-list {
+  margin-top: clamp(80px, 9vw, 128px);
+}
+.feature-list {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.feature-list > div {
+  padding: 20px;
+  border: 1px solid var(--border);
+  background: var(--rail-surface);
+}
+.feature-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.feature-list dt .feature-tags {
+  margin: 0;
+}
+/* Experimental: amber, like the disclaimer, instead of the brand tint. */
+.app-section .feature-tag[data-kind="experimental"] {
+  border-color: color-mix(in srgb, #f59e0b 45%, var(--border));
+  background: color-mix(in srgb, var(--rail-surface), #f59e0b 14%);
+  color: #b45309;
+}
+.dark .app-section .feature-tag[data-kind="experimental"] {
+  color: #fbbf24;
+}
+
+@media (max-width: 767px) {
+  .feature-row,
+  .feature-row:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .feature-row:nth-child(even) .feature-image {
+    order: 0;
+  }
 }

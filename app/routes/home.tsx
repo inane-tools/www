@@ -1,21 +1,19 @@
-import { useEffect, useState } from "react"
-import { Link, useLocation } from "react-router"
-import { BiChevronDown } from "react-icons/bi"
+import { useEffect, useState, type ReactNode } from "react"
+import { useLocation } from "react-router"
 import {
-  SiteFrame,
   SocialLinks,
-  setNavDirection,
-  useHomeView,
+  scrollToView,
+  useFrame,
   type View,
 } from "~/components/layout/site-nav"
 import { AppHero } from "~/components/sections/app-hero"
-import { site, type Project } from "~/data/site"
+import { APPS, site, type Project } from "~/data/site"
 import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
 import type { Route } from "./+types/home"
 
-const TITLE = "inane.tools · Cherry, Fuji and Board"
+const TITLE = "inane · home of cherry & fuji"
 const DESCRIPTION =
-  "A one-person software and design outfit making Cherry, a YouTube Music desktop client, Fuji, an iCloud Photos client, and Board, for boards and journals."
+  "The home of Cherry, a YouTube Music desktop client, and Fuji, an iCloud Photos client for Windows and Linux. Software and design by one person."
 
 export function meta() {
   return pageMeta({
@@ -24,7 +22,7 @@ export function meta() {
     path: "/",
     image: "/og/home.jpg",
     imageAlt:
-      "The inane.tools blossom above the line: fully automated selfish and hedonistic software development",
+      "The inane blossom over a field of pink dots",
   })
 }
 
@@ -46,51 +44,82 @@ const structuredData = jsonLd([
 ])
 
 export default function Home() {
-  const view = useHomeView()
   const { hash } = useLocation()
-  // A new view starts at the top, like a new page; /#about lands on About.
+  const view = useSectionInView(hash)
+  // Arriving with a hash (/#fuji from an app page's back button, a shared
+  // link, /#about) lands on that section; otherwise the page starts at the top.
   useEffect(() => {
-    if (view === "welcome" && hash === "#about")
-      document.getElementById("about")?.scrollIntoView()
-    else window.scrollTo({ top: 0 })
-  }, [view, hash])
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+    if (target) target.scrollIntoView({ behavior: "instant" })
+    else window.scrollTo({ top: 0, behavior: "instant" })
+  }, [hash])
+  useFrame(view, view === "welcome" || view === "about")
   return (
-    <SiteFrame active={view} corner={view === "welcome"}>
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData }}
       />
-      {view === "welcome" && <WelcomeView />}
-      {view === "cherry" && <AppView project="cherry" />}
-      {view === "fuji" && <AppView project="fuji" />}
-      {view === "board" && <AppView project="board" />}
-    </SiteFrame>
+      <div className="home-screens page-view page-view-welcome">
+        <WelcomeScreens />
+        {APPS.map((project) => (
+          <AppScreen key={project} project={project} />
+        ))}
+      </div>
+    </>
   )
 }
 
 /**
- * Welcome fills the first screen with its text in the bottom-right corner; About
- * waits one screen below, with a cue that points to it and fades once you scroll.
+ * Which nav item the home scroll is on: the last section whose top has passed
+ * the middle of the window.
  */
-function WelcomeView() {
-  const [scrolled, setScrolled] = useState(false)
+function useSectionInView(hash: string): View {
+  // Start on the section the URL points at, so arriving at /#cherry from the
+  // Cherry page doesn't flick the nav to Welcome before the scroll lands.
+  const [view, setView] = useState<View>(() => {
+    const id = hash.slice(1)
+    return id === "about" || (APPS as readonly string[]).includes(id)
+      ? (id as View)
+      : "welcome"
+  })
   useEffect(() => {
-    // Hidden once About starts coming into view (not on raw scroll distance:
-    // snapping can leave the page a little below zero at the top).
+    let frame = 0
     const update = () => {
-      const about = document.getElementById("about")
-      if (about)
-        setScrolled(
-          about.getBoundingClientRect().top < window.innerHeight - 120
-        )
+      frame = 0
+      let current: View = "welcome"
+      for (const id of ["about", ...APPS] as const) {
+        const section = document.getElementById(id)
+        if (section && section.getBoundingClientRect().top <= innerHeight / 2)
+          current = id
+      }
+      setView(current)
     }
-    update()
-    window.addEventListener("scroll", update, { passive: true })
-    return () => window.removeEventListener("scroll", update)
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    // A frame later, so a hash's jump to its section has landed first.
+    schedule()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+    }
   }, [])
+  return view
+}
+
+/**
+ * Welcome fills the first screen with its text in the bottom-right corner; About
+ * waits one screen below.
+ */
+function WelcomeScreens() {
   return (
-    <div className="home-screens page-view page-view-welcome">
+    <>
       <section
+        id="welcome"
         className="screen"
         data-scroll-section
         aria-labelledby="welcome-title"
@@ -100,23 +129,7 @@ function WelcomeView() {
           <h1 id="welcome-title">
             fully automated selfish and hedonistic software development
           </h1>
-          <p>You’ll either love inane.tools, or hate them.</p>
         </div>
-        <a
-          href="#about"
-          className="scroll-cue"
-          aria-label="About"
-          data-hidden={scrolled || undefined}
-          tabIndex={scrolled ? -1 : undefined}
-          onClick={(event) => {
-            event.preventDefault()
-            document
-              .getElementById("about")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }}
-        >
-          <BiChevronDown aria-hidden="true" />
-        </a>
       </section>
       <section
         id="about"
@@ -132,57 +145,39 @@ function WelcomeView() {
             needs and preferences.
           </p>
           <p>
-            It started with{" "}
-            <ViewLink from="welcome" to="cherry">
-              Cherry
-            </ViewLink>
-            : I didn’t like how YouTube Music looked or felt to use, and I
-            couldn’t find an alternative I liked, so I made my own.{" "}
-            <ViewLink from="welcome" to="board">
-              Board
-            </ViewLink>{" "}
-            followed, for freeform boards and journals, then{" "}
-            <ViewLink from="welcome" to="fuji">
-              Fuji
-            </ViewLink>
-            , for iCloud Photos on Windows and Linux.
+            It started with <SectionLink to="cherry">Cherry</SectionLink>: I
+            didn’t like how YouTube Music looked or felt to use, and I couldn’t
+            find an alternative I liked, so I made my own.{" "}
+            <SectionLink to="fuji">Fuji</SectionLink> followed, for iCloud
+            Photos on Windows and Linux.
           </p>
           <SocialLinks />
         </div>
       </section>
-    </div>
+    </>
   )
 }
 
-/** An in-text link to another home view, with the same page transition. */
-function ViewLink({
-  from,
-  to,
-  children,
-}: {
-  from: View
-  to: View
-  children: React.ReactNode
-}) {
+/** An in-text link to an app's section further down the page. */
+function SectionLink({ to, children }: { to: View; children: ReactNode }) {
   return (
-    <Link
-      to={`/#${to}`}
-      preventScrollReset
-      viewTransition
-      onClick={() => setNavDirection(from, to)}
+    <a
+      href={`#${to}`}
+      onClick={(event) => {
+        event.preventDefault()
+        scrollToView(to)
+      }}
     >
       {children}
-    </Link>
+    </a>
   )
 }
 
-function AppView({ project }: { project: Project }) {
+/** An app's screen: its screenshot and info, centred in the window. */
+function AppScreen({ project }: { project: Project }) {
   return (
-    <AppHero
-      project={project}
-      learnMore
-      titleId={`${project}-title`}
-      className={`page-view page-view-${project}`}
-    />
+    <div id={project} className="screen screen-app" data-scroll-section>
+      <AppHero project={project} learnMore titleId={`${project}-title`} />
+    </div>
   )
 }

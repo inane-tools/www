@@ -1,7 +1,7 @@
 {
-  "name": "inane.tools",
+  "name": "inane",
   "short_name": "inane",
-  "description": "Cherry and Board, apps made by one person.",
+  "description": "The home of Cherry and Fuji. Software and design by one person.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

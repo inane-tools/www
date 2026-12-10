@@ -1,0 +1,4 @@
+# Cloudflare static assets redirects (copied to build/client/_redirects).
+# Board is no longer on the site; old links go to its repository. 302, so it
+# can come back to /board without browsers having cached a permanent redirect.
+/board https://github.com/inane-tools/board 302

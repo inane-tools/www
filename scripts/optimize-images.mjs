@@ -11,14 +11,20 @@
 import { stat, rm } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import sharp from "sharp"
+import { flatEdge } from "./lib/flat-edge.mjs"
+
+// Cherry's window captures keep Windows 11's 1px window border, which is
+// translucent and so shows the desktop wallpaper behind it. `edge` repaints that
+// outer line (and the anti-aliased rounded corners) in one flat colour, keeping
+// the transparency, so the shot is the same on any machine.
+const DARK_EDGE = [58, 53, 64]
+const LIGHT_EDGE = [196, 190, 200]
 
 const jobs = [
-  { in: "public/icons/board.png", out: "public/icons/board.webp", keep: true },
   { in: "cherryscreen.png", out: "public/screenshot.webp", keep: true },
   { in: "cherryscreen.png", out: "public/screenshot-compact.webp", keep: true },
   { in: "new-screen.png", out: "public/screenshot.webp", keep: true },
   { in: "new-screen.png", out: "public/screenshot-compact.webp", keep: true },
-  { in: "boardscreen.png", out: "public/board-screenshot.webp", keep: true },
   { in: "public/screenshot.png", out: "public/screenshot.webp" },
   {
     in: "public/screenshot-compact.png",
@@ -34,18 +40,21 @@ const jobs = [
     out: "public/screenshot.webp",
     keep: true,
     quality: 85,
+    edge: DARK_EDGE,
   },
   {
     in: "cherry_dark.png",
     out: "public/screenshot-compact.webp",
     keep: true,
     quality: 85,
+    edge: DARK_EDGE,
   },
   {
     in: "cherry_light.png",
     out: "public/screenshot-light.webp",
     keep: true,
     quality: 85,
+    edge: LIGHT_EDGE,
   },
 ]
 
@@ -54,7 +63,7 @@ const kb = (bytes) => `${Math.round(bytes / 1024)}KB`
 for (const job of jobs) {
   if (!existsSync(job.in)) continue
   const before = (await stat(job.in)).size
-  await sharp(job.in)
+  await (job.edge ? await flatEdge(job.in, job.edge) : sharp(job.in))
     .webp({ quality: job.quality ?? 82, alphaQuality: 100, effort: 6 })
     .toFile(job.out)
   const after = (await stat(job.out)).size

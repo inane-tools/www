@@ -35,7 +35,7 @@ export function pageMeta({
     },
     { name: "author", content: site.maker.name },
     { property: "og:type", content: "website" },
-    { property: "og:site_name", content: site.domain },
+    { property: "og:site_name", content: site.name },
     { property: "og:locale", content: "en_US" },
     { property: "og:url", content: url },
     { property: "og:title", content: title },
@@ -69,8 +69,8 @@ export function baseGraph() {
     {
       "@type": "Organization",
       "@id": `${site.url}/#organization`,
-      name: site.domain,
-      alternateName: site.maker.name,
+      name: site.name,
+      alternateName: site.domain,
       url: `${site.url}/`,
       logo: {
         "@type": "ImageObject",
@@ -81,15 +81,14 @@ export function baseGraph() {
       sameAs: [
         site.maker.href,
         site.maker.x,
-        site.maker.bluesky,
         site.maker.youtube,
       ],
     },
     {
       "@type": "WebSite",
       "@id": `${site.url}/#website`,
-      name: site.domain,
-      alternateName: site.maker.name,
+      name: site.name,
+      alternateName: site.domain,
       url: `${site.url}/`,
       inLanguage: "en",
       publisher: { "@id": `${site.url}/#organization` },

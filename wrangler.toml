@@ -12,3 +12,4 @@ not_found_handling = "404-page"
 # Serve /cherry from cherry/index.html as is (no redirect to /cherry/), matching the
 # canonical URLs and the sitemap.
 html_handling = "drop-trailing-slash"
+# Redirects (e.g. the retired /board page) are listed in public/_redirects.

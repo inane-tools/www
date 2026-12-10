@@ -19,20 +19,28 @@ export type Feature = {
     | "integrations"
   title: string
   body: string
-  /** A cropped screenshot shown beside the feature (1200 × 750), with an
-   *  optional dark-mode version shown in the dark theme. */
-  image?: { src: string; dark?: string; alt: string }
+  /** A cropped screenshot shown beside the feature (1200 × 750 unless given),
+   *  with an optional dark-mode version shown in the dark theme. */
+  image?: {
+    src: string
+    dark?: string
+    alt: string
+    width?: number
+    height?: number
+  }
+  /** Small tags over the feature, e.g. "New in 2.4" or "Experimental". */
+  tags?: string[]
 }
 
 /** Every app, in nav order. */
-export const APPS = ["cherry", "fuji", "board"] as const
+export const APPS = ["cherry", "fuji"] as const
 export type Project = (typeof APPS)[number]
 
 export const site = {
   name: "inane",
   domain: "inane.tools",
   description:
-    "inane makes Cherry, a YouTube Music desktop client for Windows, macOS and Linux, Fuji, an iCloud Photos client for Windows and Linux, and Board, a Windows app for freeform boards and journals.",
+    "The home of Cherry, a YouTube Music desktop client, and Fuji, an iCloud Photos client for Windows and Linux. Software and design by one person.",
 
   url: "https://inane.tools",
 
@@ -40,26 +48,25 @@ export const site = {
     name: "inane",
     href: "https://github.com/inane-tools",
     x: "https://x.com/inanetools",
-    bluesky: "https://bsky.app/profile/inane.tools",
     youtube: "https://www.youtube.com/@inanetools",
   },
 
   fuji: {
     name: "Fuji",
-    description:
-      "A fast, native iCloud Photos client for Windows and Linux. Your photos, without a Mac.",
+    description: "An iCloud Photos client for the rest of us.",
+    platforms: ["Windows", "Linux"],
     screenshots: { light: "/fuji-light.webp", dark: "/fuji-dark.webp" },
-    version: "v1.0.0",
+    version: "v1.0.1",
     codename: "Kanagawa-oki",
     repo: "https://github.com/inane-tools/fuji",
-    releases: "https://github.com/inane-tools/fuji/releases/tag/v1.0.0",
+    releases: "https://github.com/inane-tools/fuji/releases/tag/v1.0.1",
     downloads: {
       windows:
-        "https://github.com/inane-tools/fuji/releases/download/v1.0.0/fuji-windows-x86_64-setup.exe",
+        "https://github.com/inane-tools/fuji/releases/download/v1.0.1/fuji-windows-x86_64-setup.exe",
       appimage:
-        "https://github.com/inane-tools/fuji/releases/download/v1.0.0/fuji-linux-x86_64.AppImage",
+        "https://github.com/inane-tools/fuji/releases/download/v1.0.1/fuji-linux-x86_64.AppImage",
       flatpak:
-        "https://github.com/inane-tools/fuji/releases/download/v1.0.0/fuji-linux-x86_64.flatpak",
+        "https://github.com/inane-tools/fuji/releases/download/v1.0.1/fuji-linux-x86_64.flatpak",
     },
     about: [
       "Apple makes Photos only for its own platforms. On Windows, iCloud for Windows just syncs a folder, and Linux has nothing. I wanted a real photo library app instead, so I made one: browse, search, view, play, download and upload your iCloud library, without a Mac.",
@@ -153,93 +160,15 @@ export const site = {
     ] satisfies FAQ[],
   },
 
-  board: {
-    name: "Board",
-    version: "v1.0.0",
-    codename: "Tottori",
-    releases: "https://github.com/inane-tools/board/releases/tag/v1.0.0",
-    downloads: {
-      windows:
-        "https://github.com/inane-tools/board/releases/download/v1.0.0/Board_1.0.0_x64-setup.exe",
-    },
-    description:
-      "An experimental boards & journaling app. A smörgåsbord for storing all your things.",
-    screenshot: "/board-screenshot.webp",
-    repo: "https://github.com/inane-tools/board",
-    about: [
-      "Arrange notes, tasks, images, GIFs, videos, links and nested boards on an infinite canvas, or write in a block editor.",
-      "Built with Tauri v2 + Rust, Svelte 5, TypeScript and Tailwind v4. Board shares its interface foundations with Cherry.",
-    ],
-    features: [
-      {
-        icon: "custom",
-        title: "An open canvas",
-        body: "Move and resize notes, tasks, media and files on a freeform board.",
-      },
-      {
-        icon: "library",
-        title: "Boards and journals",
-        body: "Nest boards to organize your ideas, or write with headings, lists, tasks, quotes and code.",
-      },
-      {
-        icon: "media",
-        title: "Bring your files",
-        body: "Drop files or folders onto the canvas. Paste or drag direct image, GIF and video links to import them locally.",
-      },
-      {
-        icon: "link",
-        title: "Tags and search",
-        body: "Find content across your boards and organize it with shared, colored tags.",
-      },
-      {
-        icon: "themes",
-        title: "Make it yours",
-        body: "Light and dark themes, custom accents, tinted surfaces and a movable toolbar.",
-      },
-      {
-        icon: "keyboard",
-        title: "Take things with you",
-        body: "Copy text, images and files, or drag items out to other Windows apps.",
-      },
-    ] satisfies Feature[],
-    faq: [
-      {
-        question: "What is Board?",
-        answer:
-          "A local-first space for collecting ideas and reference material, planning projects and keeping journals.",
-      },
-      {
-        question: "Who is building Board?",
-        answer:
-          "inane.tools, with LLMs working from my ideas, design and feedback. DeepSeek helped with the initial app; Codex with the repository migration, code review, data-safety fixes, tests and interface refinements. Its interface comes from Cherry.",
-      },
-      {
-        question: "Which platforms are supported?",
-        answer:
-          "Board is being developed for Windows. Linux and macOS are not currently release targets.",
-      },
-      {
-        question: "Does Board need an account?",
-        answer:
-          "No account is required. Boards and imported files stay on your machine. Link previews and remote media use the network; your notes are not synced to a server.",
-      },
-      {
-        question: "Where can I download Board?",
-        answer:
-          "Use the Windows download button to get the NSIS setup installer from GitHub Releases. Board is available for Windows.",
-      },
-    ] satisfies FAQ[],
-  },
-
   cherry: {
     name: "Cherry",
-    description:
-      "A YouTube Music desktop client. Your music, my way.",
+    description: "A YouTube Music desktop client. Your music, my way.",
 
     about: [
       "Cherry is a YouTube Music desktop client, it features a completely custom frontend that speaks directly to YouTube Music's internal Innertube API, Cherry uses the same endpoints that the official YouTube Music Web app does.",
       "Cherry 2.0 uses Electron + Chromium, Svelte 5, TypeScript and Tailwind v4, bringing the same renderer to Windows, macOS and Linux.",
     ],
+    platforms: ["Windows", "macOS", "Linux"],
     version: "v2.3.1",
     codename: "Nayoro",
     disclaimer:
@@ -262,63 +191,93 @@ export const site = {
 
     features: [
       {
-        icon: "sidebar",
+        icon: "library",
         title: "Your library",
-        body: "Organise playlists in folders, pin your favourites, and create or edit playlists with custom covers.",
+        tags: ["New in 2.4"],
+        body: "A Library page with every playlist and folder in a grid, in your sidebar order or A to Z. Pin favourites, open folders in place, and create playlists with custom covers.",
         image: {
           src: "/features/cherry-library.webp",
-          alt: "A playlist in Cherry with its cover grid, play and shuffle buttons and track list",
+          alt: "Cherry's Library page with playlists and folders in a grid",
+          width: 1165,
+          height: 830,
         },
       },
       {
         icon: "player",
-        title: "Player & lyrics",
-        body: "Go fullscreen with artwork, lyrics or music videos up to 1080p. Start a mix from any song.",
+        title: "The big player",
+        tags: ["Reworked in 2.4"],
+        body: "The player fills the window with the artwork, queue or lyrics, and the title bar doubles as the seek bar. On wide windows the lyrics sit beside the album art and follow the song line by line.",
         image: {
           src: "/features/cherry-player.webp",
-          alt: "A music video playing fullscreen in Cherry with the song title and playback controls",
-        },
-      },
-      {
-        icon: "queue",
-        title: "Search & queue",
-        body: "Search the catalogue or paste a YouTube link. Drag tracks to reorder your queue and remove what you don’t want.",
-        image: {
-          src: "/features/cherry-search.webp",
-          alt: "Cherry search results for a song, filtered by songs, artists, albums and playlists",
-        },
-      },
-      {
-        icon: "themes",
-        title: "Light & dark themes",
-        body: "Follow your system theme or choose your own, with artwork colours, custom accents and tinted surfaces.",
-        image: {
-          src: "/features/cherry-themes.webp",
-          alt: "Cherry appearance settings with system, light and dark themes, accent colours and surfaces",
+          alt: "Cherry's big player with the album art beside the song's timed lyrics",
+          width: 1687,
+          height: 1095,
         },
       },
       {
         icon: "media",
-        title: "Desktop controls",
-        body: "Use media keys, keyboard shortcuts and tray controls. Set a sleep timer for when you want playback to stop.",
+        title: "Music videos, with lyrics",
+        tags: ["New in 2.4", "Experimental"],
+        body: "Music videos play up to 1080p in the big player, with synced lyrics as captions that fill with colour as each line is sung. The timings are hit or miss for a lot of videos (thanks, YouTube), so Cherry only uses lyrics timed to the video itself and says so when there are none.",
         image: {
-          src: "/features/cherry-controls.webp",
-          alt: "Cherry keyboard shortcut settings for playback, seeking, volume and search",
+          src: "/features/cherry-video.webp",
+          alt: "A music video playing in Cherry with its synced lyrics shown as captions over the video",
+          width: 1687,
+          height: 1095,
+        },
+      },
+      {
+        icon: "queue",
+        title: "Song, lyrics & queue",
+        body: "A sidebar beside everything you browse: the playing song with its credits, its lyrics, and your queue. Drag its edge to resize it, and put it on either side of the window.",
+        image: {
+          src: "/features/cherry-sidebar.webp",
+          alt: "Cherry's sidebar on the Song tab, with the cover art, title and credits of the playing song",
+          width: 928,
+          height: 820,
+        },
+      },
+      {
+        icon: "link",
+        title: "Search",
+        body: "Search the whole catalogue or paste a YouTube link, and narrow it to songs, artists, albums or playlists.",
+        image: {
+          src: "/features/cherry-search.webp",
+          alt: "Cherry's search with results for Ado and chips for songs, artists, albums and playlists",
+          width: 938,
+          height: 848,
+        },
+      },
+      {
+        icon: "themes",
+        title: "Light & dark",
+        body: "Follow your system or pick a theme, then choose how much of the artwork's colour washes the window, Neutral, Subtle or Rich, and your own accent.",
+        image: {
+          src: "/features/cherry-themes.webp",
+          alt: "Cherry's home screen cut diagonally, the dark theme on the left and the light theme on the right",
+          width: 1689,
+          height: 1097,
         },
       },
       {
         icon: "signin",
-        title: "In-app sign in",
-        body: "Sign in to YouTube Music and switch between accounts. Saved sign-ins use your operating system’s secure storage.",
+        title: "Sign in & accounts",
+        body: "A welcome screen walks you through signing in, and brand accounts are a switch away in the account menu. Sign-ins are kept in your system's secure storage.",
+      },
+      {
+        icon: "media",
+        title: "Desktop controls",
+        body: "Media keys, keyboard shortcuts, tray controls and a sleep timer. Hide Next or Volume from the player bar, or add Add to playlist and More options.",
+      },
+      {
+        icon: "custom",
+        title: "Every language",
+        body: "Onest throughout, with bundled fonts for Japanese, Korean and Chinese that load only when a page needs them.",
       },
       {
         icon: "integrations",
         title: "Discord & Last.fm",
-        body: "Share what’s playing on Discord and scrobble your listening to Last.fm.",
-        image: {
-          src: "/features/cherry-integrations.webp",
-          alt: "Cherry integration settings for Discord status and Last.fm scrobbling",
-        },
+        body: "Share what's playing on Discord and scrobble your listening to Last.fm.",
       },
       {
         icon: "integrations",

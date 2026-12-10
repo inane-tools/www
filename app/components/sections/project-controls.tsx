@@ -67,7 +67,6 @@ function DownloadMenu({
 const DESKTOPS: Record<AppId, string> = {
   cherry: "Windows, macOS and Linux",
   fuji: "Windows and Linux",
-  board: "Windows",
 }
 
 export function ProjectDownloads({ project }: { project: AppId }) {

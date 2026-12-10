@@ -1,8 +1,8 @@
 # inane website
 
-The site for **inane**, a one-person software outfit, featuring **Cherry**,
-**Fuji** and **Board**. A home page with Welcome, Cherry, Fuji and Board views plus a page per app, built with React + React Router (SPA
-mode) + Tailwind v4 + shadcn/ui. Neutral light/dark surfaces and self-hosted Gabarito
+The site for **inane**, a one-person software outfit, featuring **Cherry** and
+**Fuji**. A home page with Welcome, Cherry and Fuji views plus a page per app, built with React + React Router (SPA
+mode) + Tailwind v4 + shadcn/ui. Neutral light/dark surfaces and self-hosted Onest
 follow the design reference in `../dotmd/ui-design-guidelines.md`.
 
 ## Quick start
@@ -28,15 +28,32 @@ nav and the app content (versions, downloads, features, FAQ and disclaimer).
 Versions, codenames and installer URLs are loaded automatically from each app's
 latest stable GitHub release. See “Release updates” below.
 
-Every page uses `SiteFrame` (`app/components/layout/site-nav.tsx`): a Cherry-style
-column of icons with no background along the left edge: the blossom mark (home) at
-the top, Cherry, Fuji and Board at the bottom. A small caret points at the current page,
-and each item's label slides out beside it on hover or keyboard focus. Switching
-pages plays a faux scroll (a view transition: the old page slides out and the new
-one in, upward or downward by nav order). Every page sits on the Lumen backdrop.
-Below 768px the same rail becomes a dock along the bottom: the blossom on the left,
-Cherry, Fuji and Board on the right, a caret under the current page and a wash fading up
-behind it.
+Every page uses `SiteFrame` (`app/components/layout/site-nav.tsx`): a square box
+floating just off the top-left corner (the page background in light mode,
+the grey card surface in dark mode, as the app bar), with Welcome and About at the top as the numbers 1 and
+2, then Cherry and Fuji. The current item gets a brand-tinted tile that slides between
+items; each item's label slides out beside it on
+hover or keyboard focus. A matching box in the bottom-left corner names the
+current page in vertical text, ticking over letter by letter when it changes. Below 768px the same box floats along the bottom instead (12px in from the bottom and sides, the numbers and then the apps in a row from the left), and on app pages their bar sits just above it.
+
+The home page is one scroll: Welcome, About, then a screen each for Cherry and Fuji
+(screenshot and downloads). The nav follows the scroll, and its links glide to each
+section (`/#cherry`, `/#fuji` link straight to them). Mouse wheels page between the
+screens (`app/lib/smooth-scroll.ts`); touch screens snap. From an app page
+(`/cherry`, `/fuji`), the nav goes back to the home sections with a faux-scroll
+view transition. Every page sits on the Lumen backdrop.
+
+Each app page's features lead with large screenshots in rows that alternate
+sides, with a soft brand glow behind each image and optional tags ("New in …",
+"Reworked in …", an amber "Experimental"); features without a screenshot follow as a grid of square boxes.
+Cherry's feature images are built by `npm run features`
+(`scripts/build-features.mjs`): crops of the 2.4 captures in
+`scripts/assets/cherry-2.4/` and `cherry_dark.png`, plus the light/dark split
+of `cherry_dark.png` and `cherry_light.png` cut diagonally.
+
+The app pages follow the same square style: their top bar is a box like the nav
+(same top, height, border, surface and shadow) with square buttons, and the
+disclaimer, feature screenshots and FAQ cards are hairline-bordered squares.
 
 For iOS Safari the viewport uses `viewport-fit=cover`, and the rail, dock and
 content add `env(safe-area-inset-*)` so they stay clear of the notch, rounded
@@ -44,18 +61,16 @@ corners and home indicator. The backdrop is sized to the large viewport (`lvh`)
 so it doesn't resize as Safari's toolbars collapse, and the rail's hover labels
 only appear with a real pointer (on iPad, `:hover` sticks after a tap).
 
-The home page (`app/routes/home.tsx`) shows one view at a time, chosen by the URL
-hash: `/` is Welcome, and `/#cherry`, `/#fuji` and `/#board` switch to the apps, so views can
-be linked and Back/Forward move between them. The prerendered page is Welcome.
-Welcome is two screens with their text in the bottom-right corner: the welcome
-text, then About (with GitHub, X, Bluesky and YouTube icons) one screen below. An
-"About" cue at the bottom of the first screen scrolls down and fades once About comes
-into view; `/#about` opens on that section. The full product pages stay at `/cherry`,
-`/fuji` and `/board`, with their app marked in the sidebar.
+The home page (`app/routes/home.tsx`) is one scroll: Welcome and About, each a
+screen with its text in the bottom-right corner (About has GitHub, X and YouTube
+icons), then a screen each for Cherry and Fuji. `/#about`, `/#cherry` and `/#fuji`
+open on those sections. The full product pages stay at `/cherry` and `/fuji`,
+with their app marked in the sidebar. Board is no longer on the
+site; `public/_redirects` sends old `/board` links to its GitHub repository.
 
 `app/components/sections/app-hero.tsx` is the screenshot-plus-info hero of the home
 app views; every app's screenshot uses
-Cherry's window shape (Board's is centred with a thin strip on each side; Fuji's fills the width with its bottom cropped), so the
+Cherry's window shape (Fuji's fills the width with its bottom cropped), so the
 heroes are the same size. `project-controls.tsx` holds the download buttons
 (the main download, Other, then GitHub) and the FAQ. Screenshots link to their full-size images.
 App details and bundled fallback downloads live in `app/data/site.ts`; the
@@ -70,7 +85,7 @@ Assets in `public/`:
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`: favicons built from the mark
   by `npm run icons`; `inane-favicon.svg` is the same mark at the old favicon URL
 - `backdrop/dark.html`, `backdrop/light.html`: the home page's Lumen backdrop
-- `og/home.jpg`, `og/cherry.jpg`, `og/fuji.jpg`, `og/board.jpg`: share cards (1200×630), built by
+- `og/home.jpg`, `og/cherry.jpg`, `og/fuji.jpg`: share cards (1200×630), built by
   `npm run og` from a backdrop frame (`scripts/assets/backdrop-still.png`) and the
   glass blossom (`scripts/assets/inane-mark-glass.png`)
 - `logo.png` (512 px, the search logo), `icon-192.png`, `icon-512.png` and
@@ -125,12 +140,15 @@ npx shadcn@latest add <component>
   in `app/app.css` theme surfaces and controls.
   `app/components/theme.tsx` saves the preference locally, follows system changes
   and applies the theme before first paint.
-- **Fonts**: Gabarito Variable, self-hosted via
-  `@fontsource-variable/gabarito` (the same font the app uses).
+- **Fonts**: Onest Variable, self-hosted via
+  `@fontsource-variable/onest` (the same font Cherry uses). The share cards use static
+  Onest TTFs in `scripts/assets/fonts/` (OFL), converted from `@fontsource/onest`'s
+  WOFF2 files: this sharp/libvips build can't load WOFF2 through `fontfile` or
+  pick weights from the variable font.
 
 ## App pages
 
-Cherry lives at `/cherry` (`app/routes/cherry.tsx`), Fuji at `/fuji` and Board at `/board`. Each
+Cherry lives at `/cherry` (`app/routes/cherry.tsx`), and Fuji at `/fuji`. Each
 page opens with a condensed sticky bar (a back button to the app's home view, the
 name and release, and the downloads; lined up with the rail's top icon; on phones it sits just above the dock,
 within thumb reach) and the
@@ -144,13 +162,13 @@ library screenshots (light and dark, following the site's theme) and feature cro
 are imported from its repository by `node scripts/import-fuji.mjs [../fuji]`; a
 feature image with a `dark` version swaps with the theme.
 
-`react-router.config.ts` prerenders `/`, `/cherry`, `/fuji`, `/board` and `/404` into static
+`react-router.config.ts` prerenders `/`, `/cherry`, `/fuji` and `/404` into static
 HTML for the Cloudflare deployment.
 
 ## Search and sharing
 
 - **Metadata:** every page's tags come from `pageMeta` in `app/lib/seo.ts`:
-  short "Page · inane.tools" titles, descriptions of about 155 characters, robots, canonical,
+  short lowercase "name · tagline" titles (e.g. "cherry · your music, my way"), descriptions of about 155 characters, robots, canonical,
   Open Graph and the Twitter card. Each page has its own share card in `public/og/`.
 - **Structured data:** every page carries the Organization (with `logo.png` and the
   social profiles) and the WebSite. The app pages add a WebPage and a breadcrumb.
@@ -175,9 +193,9 @@ for them, add `--still <frame>` to the backdrop command (see Home backdrop).
 
 `app/components/releases.tsx` loads each app's public GitHub `/releases/latest`
 endpoints once per page session. `app/lib/releases.ts` validates the release,
-reads the codename mapping at the release tag (Cherry's and Board's
-`src/lib/app/services/release.ts`, Fuji's `crates/fuji/src/release.rs`) and maps the published installer assets to platform downloads. Tags supply the exact version; e.g. Board's title
-`1.0 Tottori` displays as `v1.0.0 Tottori`.
+reads the codename mapping at the release tag (Cherry's
+`src/lib/app/services/release.ts`, Fuji's `crates/fuji/src/release.rs`) and maps the published installer assets to platform downloads. Tags supply the exact version; e.g. a title like
+`1.0 Utashinai` displays as `v1.0.0 Utashinai`.
 
 Valid responses are cached in the visitor's browser for one hour. Expired
 responses are refreshed on the next visit. Network errors or GitHub rate limits
@@ -185,7 +203,7 @@ keep the previous valid cache, or the bundled snapshot in `app/data/site.ts`
 when no cache is available. Storage restrictions do not prevent updates. A new
 release replaces its entire download set, so missing platforms never keep old
 installer links. No API token or deployment is needed for normal release updates.
-Cherry uses its city mapping, Board its prefecture mapping and Fuji the views
+Cherry uses its city mapping and Fuji the views
 of Hokusai's Thirty-six Views of Mount Fuji, with the same
 major/minor indexing as the apps. Patch versions keep their minor codename.
 The source is parsed as data and never executed. Bundled copies of the mappings
@@ -206,26 +224,34 @@ The shared download controls detect Windows, macOS and Linux in the browser,
 then put the matching platform first and give it the primary button style (solid
 white in dark mode, black in light mode). Other downloads are grouped in an “Other” dropdown. Windows
 uses the Windows 11 logo (`app/components/icons/windows-icon.tsx`). Phones and tablets show desktop-download
-context; Board's Windows-only availability is shown on macOS and Linux.
+context; on macOS, Fuji notes that it's available for Windows and Linux.
 Unknown platforms keep neutral buttons. Mac CPU architecture is not guessed:
 the macOS menu keeps explicit Apple Silicon and Intel choices.
 
-The download row ends with a link to the app's GitHub source; the home views
-follow it with "Learn more", linking to the app page.
+The download row ends with a link to the app's GitHub source. On the home views
+the icon sits beside the name and description, with chips naming the platforms
+the app runs on at the right end of that row. Underneath, a brand-tinted "Learn
+more" box (linking to the app page) sits on the left under the icon, and the
+downloads on the right; on phones "Learn more" follows the downloads. Cherry's name now and then turns into Вишня, さくらんぼ, 樱桃 or
+체리 for a moment (`cherry-name.tsx`); the Japanese, Chinese and Korean words use
+M PLUS 1, Noto Sans SC and Noto Sans KR, loaded on the client only.
 Platform checks can be verified with `node --test tests/platform.test.mjs`.
 
 ## Theme-aware Cherry screenshots
 
 The original `cherry_dark.png` and `cherry_light.png` files are kept as sources.
-`npm run images` converts them to WebP while preserving their transparency and
-built-in shadow. Dark output keeps both `/screenshot.webp` and
+They are the bare app window (1689 × 1097, Cherry 2.4): rounded corners with
+transparent pixels outside, no shadow, so the site adds no border or background.
+`npm run images` converts them to WebP, keeping the transparency, and repaints
+the window's translucent 1px Windows border (which shows the wallpaper) in one flat
+colour per theme (`DARK_EDGE` / `LIGHT_EDGE` in `scripts/optimize-images.mjs`). Dark output keeps both `/screenshot.webp` and
 `/screenshot-compact.webp` so existing GitHub image links continue to work.
 The light screenshot is `/screenshot-light.webp`.
 
 `CherryScreenshot` is shared by home and `/cherry`. CSS follows the root theme,
 including the saved preference before hydration and live system-theme changes.
 Only the matching screenshot and its full-size link are visible. Cherry images
-have no CSS border, corner rounding or clipping; Board keeps its own styling.
+have no CSS border, corner rounding or clipping.
 
 Theme changes use a short crossfade for the full page, including Cherry's
 screenshot. The incoming screenshot is decoded before the new theme is shown.

@@ -11,6 +11,7 @@ import {
 import type { Route } from "./+types/root"
 import { ThemeProvider, themeScript } from "~/components/theme"
 import { ReleaseProvider } from "~/components/releases"
+import { SiteFrame } from "~/components/layout/site-nav"
 import { startSmoothScroll } from "~/lib/smooth-scroll"
 import "./app.css"
 
@@ -62,7 +63,9 @@ export default function App() {
   return (
     <ThemeProvider>
       <ReleaseProvider>
-        <Outlet />
+        <SiteFrame>
+          <Outlet />
+        </SiteFrame>
       </ReleaseProvider>
     </ThemeProvider>
   )
