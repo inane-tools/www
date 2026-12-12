@@ -56,21 +56,21 @@ export const site = {
     description: "An iCloud Photos client for the rest of us.",
     platforms: ["Windows", "Linux"],
     screenshots: { light: "/fuji-light.webp", dark: "/fuji-dark.webp" },
-    version: "v1.0.1",
-    codename: "Kanagawa-oki",
+    version: "v1.1.0",
+    codename: "Gaifū Kaisei",
     repo: "https://github.com/inane-tools/fuji",
-    releases: "https://github.com/inane-tools/fuji/releases/tag/v1.0.1",
+    releases: "https://github.com/inane-tools/fuji/releases/tag/v1.1.0",
     downloads: {
       windows:
-        "https://github.com/inane-tools/fuji/releases/download/v1.0.1/fuji-windows-x86_64-setup.exe",
+        "https://github.com/inane-tools/fuji/releases/download/v1.1.0/fuji-windows-x86_64-setup.exe",
       appimage:
-        "https://github.com/inane-tools/fuji/releases/download/v1.0.1/fuji-linux-x86_64.AppImage",
+        "https://github.com/inane-tools/fuji/releases/download/v1.1.0/fuji-linux-x86_64.AppImage",
       flatpak:
-        "https://github.com/inane-tools/fuji/releases/download/v1.0.1/fuji-linux-x86_64.flatpak",
+        "https://github.com/inane-tools/fuji/releases/download/v1.1.0/fuji-linux-x86_64.flatpak",
     },
     about: [
       "Apple makes Photos only for its own platforms. On Windows, iCloud for Windows just syncs a folder, and Linux has nothing. I wanted a real photo library app instead, so I made one: browse, search, view, play, download and upload your iCloud library, without a Mac.",
-      "Fuji is written in Rust with GPUI, the UI framework behind the Zed editor. Each minor version is named after one of Hokusai's Thirty-six Views of Mount Fuji; 1.0 is Kanagawa-oki, The Great Wave off Kanagawa.",
+      "Fuji is written in Rust with GPUI, the UI framework behind the Zed editor. Each minor version is named after one of Hokusai's Thirty-six Views of Mount Fuji; 1.0 was Kanagawa-oki, The Great Wave off Kanagawa, and 1.1 is Gaifū Kaisei, Fine Wind, Clear Morning (the Red Fuji).",
     ],
     disclaimer:
       "Fuji is an unofficial client and is not affiliated with, endorsed by, or associated with Apple Inc. Apple, iCloud, iCloud Photos and iPhone are trademarks of Apple Inc. Fuji uses the same private web services as icloud.com, which Apple can change at any time. To use Fuji, you need your own Apple Account. You are responsible for how you use it and for any consequences, including any effect on your account or your photos. The software is provided as is, without warranty of any kind.",
