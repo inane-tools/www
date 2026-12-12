@@ -56,17 +56,17 @@ export const site = {
     description: "An iCloud Photos client for the rest of us.",
     platforms: ["Windows", "Linux"],
     screenshots: { light: "/fuji-light.webp", dark: "/fuji-dark.webp" },
-    version: "v1.1.0",
+    version: "v1.1.1",
     codename: "Gaifū Kaisei",
     repo: "https://github.com/inane-tools/fuji",
-    releases: "https://github.com/inane-tools/fuji/releases/tag/v1.1.0",
+    releases: "https://github.com/inane-tools/fuji/releases/tag/v1.1.1",
     downloads: {
       windows:
-        "https://github.com/inane-tools/fuji/releases/download/v1.1.0/fuji-windows-x86_64-setup.exe",
+        "https://github.com/inane-tools/fuji/releases/download/v1.1.1/fuji-windows-x86_64-setup.exe",
       appimage:
-        "https://github.com/inane-tools/fuji/releases/download/v1.1.0/fuji-linux-x86_64.AppImage",
+        "https://github.com/inane-tools/fuji/releases/download/v1.1.1/fuji-linux-x86_64.AppImage",
       flatpak:
-        "https://github.com/inane-tools/fuji/releases/download/v1.1.0/fuji-linux-x86_64.flatpak",
+        "https://github.com/inane-tools/fuji/releases/download/v1.1.1/fuji-linux-x86_64.flatpak",
     },
     about: [
       "Apple makes Photos only for its own platforms. On Windows, iCloud for Windows just syncs a folder, and Linux has nothing. I wanted a real photo library app instead, so I made one: browse, search, view, play, download and upload your iCloud library, without a Mac.",
