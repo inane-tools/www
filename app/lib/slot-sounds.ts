@@ -209,3 +209,43 @@ export function playLose() {
     at += lengths[i] + 0.04
   })
 }
+
+/**
+ * The jackpot: a rising shimmer, a big major fanfare, then coins pouring out
+ * for a couple of seconds.
+ */
+export function playJackpot() {
+  const ac = ctx()
+  if (!ac) return
+  const now = ac.currentTime
+  // The shimmer: a quick glissando up two octaves.
+  for (let i = 0; i < 16; i++)
+    tone(ac, now + i * 0.03, {
+      freq: 392 * 2 ** (i / 8),
+      type: "triangle",
+      gain: 0.05,
+      decay: 0.12,
+    })
+  // The fanfare: G, C, E, G, then a held C major chord.
+  const fanfare = [783.99, 1046.5, 1318.51, 1567.98]
+  fanfare.forEach((freq, i) =>
+    tone(ac, now + 0.5 + i * 0.11, {
+      freq,
+      type: "square",
+      gain: 0.06,
+      decay: 0.2,
+    })
+  )
+  for (const freq of [523.25, 659.25, 783.99, 1046.5, 1318.51])
+    tone(ac, now + 0.95, { freq, type: "triangle", gain: 0.08, decay: 1.8 })
+  // The coins: bright pings, thick at first, thinning out.
+  for (let i = 0; i < 40; i++) {
+    const at = now + 0.9 + (i / 40) ** 1.6 * 2.4 + Math.random() * 0.03
+    tone(ac, at, {
+      freq: 2400 + Math.random() * 2200,
+      gain: 0.035,
+      decay: 0.18,
+    })
+    burst(ac, at, { freq: 5000, q: 4, gain: 0.05, decay: 0.03 })
+  }
+}

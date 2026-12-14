@@ -14,10 +14,12 @@ import {
 
 import type { IconType } from "react-icons"
 
+import { DoubloonIcon, TempleIcon } from "~/components/icons/rare-icons"
 import { WindowsIcon } from "~/components/icons/windows-icon"
 import { DISTROS, type Distro } from "~/data/distros"
 import {
   isMuted,
+  playJackpot,
   playLose,
   playPull,
   playSpin,
@@ -49,7 +51,88 @@ const WINDOWS: Distro = {
   icon: WindowsIcon as IconType,
   color: "#0078D4",
 }
-const LOSE_ODDS = 1 / 250
+
+// Just as rare: TempleOS, Terry A. Davis's 64-bit operating system. Not Linux,
+// but it counts.
+const TEMPLEOS: Distro = {
+  name: "TempleOS",
+  url: "https://templeos.org/Downloads/",
+  icon: TempleIcon as IconType,
+  color: "#5555FF",
+}
+
+// The jackpot: Pirate Shop Access, at the odds Epic gives for it in a
+// Fortnite chest, shown with its token after a reveal of its own.
+const PIRATE: Distro = {
+  name: "Pirate Shop Access",
+  url: "",
+  icon: DoubloonIcon as IconType,
+  logo: "/icons/pirate-token.webp",
+  color: "#F5B700",
+}
+
+/**
+ * The jackpot's reveal: the in-game Pirate Shop Access animation, cut from a
+ * green-screen recording and keyed to a transparent WebM, played over the
+ * popup with its sound (muted when the machine is). Safari can't show a WebM's
+ * transparency, so it keeps just the gold reveal.
+ */
+const JACKPOT_VIDEO = "/rare/pirate-access.webm"
+
+function canPlayJackpotVideo() {
+  const ua = navigator.userAgent
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|Android/.test(ua)
+  return !safari && !matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+function JackpotVideo({
+  muted,
+  onEnded,
+}: {
+  muted: boolean
+  onEnded: () => void
+}) {
+  const video = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    el.muted = muted
+    // If the browser won't start it with sound, play it silently.
+    el.play().catch(() => {
+      el.muted = true
+      void el.play().catch(() => {})
+    })
+  }, [muted])
+  return (
+    <video
+      ref={video}
+      className="jackpot-video"
+      src={JACKPOT_VIDEO}
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+      onEnded={onEnded}
+      onError={onEnded}
+    />
+  )
+}
+
+/** The rare results and the chance of each on a pull. */
+export const RARE_ODDS = [
+  { distro: PIRATE, odds: 1 / 137_500 },
+  { distro: WINDOWS, odds: 1 / 250 },
+  { distro: TEMPLEOS, odds: 1 / 250 },
+]
+
+/** What a pull lands on: now and then a rare result, otherwise a distro. */
+const roll = (avoid?: Distro) => {
+  let r = Math.random()
+  for (const { distro, odds } of RARE_ODDS) {
+    if (r < odds) return distro
+    r -= odds
+  }
+  return pick(avoid)
+}
 
 const pick = (avoid?: Distro) => {
   let distro: Distro
@@ -143,7 +226,9 @@ function Confetti({ color }: { color: string }) {
       return ctx.fillStyle
     })
     const pieces = Array.from(
-      { length: Math.round(Math.min(220, w / 5)) },
+      {
+        length: Math.round(Math.min(220, w / 5)),
+      },
       () => {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9
         const speed = 9 + Math.random() * 13
@@ -198,7 +283,8 @@ function Confetti({ color }: { color: string }) {
  * and land one after another on the same distro (it always pays out). A
  * full-screen popup then shows it, with confetti and its download link, and
  * the page's accent takes on its colour. Once in a long while it lands on
- * Windows instead, and you lose: no confetti, just a sad trombone. Under reduced motion the reels jump straight to the result.
+ * Windows instead, and you lose: no confetti, just a sad trombone. Just as
+ * rarely it's TempleOS, and very, very rarely the Pirate Shop Access jackpot. Under reduced motion the reels jump straight to the result.
  */
 export function DistroSlots() {
   const [reels, setReels] = useState<Distro[][]>(START)
@@ -207,6 +293,10 @@ export function DistroSlots() {
   // The win popup, and a count so each win's confetti starts afresh.
   const [showWin, setShowWin] = useState(false)
   const [wins, setWins] = useState(0)
+  // Whether this jackpot plays the in-game reveal (decided when it lands).
+  const [jackpotVideo, setJackpotVideo] = useState(false)
+  // The card waits for the reveal to finish, then fades in.
+  const [cardWaiting, setCardWaiting] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   // Sound is on unless turned off here before (read after load: the
   // prerendered page can't know).
@@ -244,7 +334,7 @@ export function DistroSlots() {
   const spin = () => {
     if (busy.current) return
     busy.current = true
-    const next = Math.random() < LOSE_ODDS ? WINDOWS : pick(winner ?? undefined)
+    const next = roll(winner ?? undefined)
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
     const fresh = reels.map((rows, i) => strip(rows, next, i * EXTRA_ROWS))
     setReels(fresh)
@@ -326,7 +416,12 @@ export function DistroSlots() {
             setWins((n) => n + 1)
             setShowWin(true)
             if (next === WINDOWS) playLose()
-            else playWin()
+            else if (next === PIRATE) {
+              const video = canPlayJackpotVideo()
+              setJackpotVideo(video)
+              setCardWaiting(video)
+              if (!video) playJackpot()
+            } else playWin()
             busy.current = false
           },
           reduced ? 0 : 100
@@ -448,6 +543,7 @@ export function DistroSlots() {
       <dialog
         ref={dialog}
         className="win"
+        data-reveal={winner === PIRATE && cardWaiting ? "" : undefined}
         aria-labelledby="win-name"
         style={winner ? tint(winner) : undefined}
         onClose={() => setShowWin(false)}
@@ -458,10 +554,26 @@ export function DistroSlots() {
       >
         {winner && showWin && (
           <>
-            {winner !== WINDOWS && (
-              <Confetti key={wins} color={winner.color ?? NEUTRAL} />
+            {winner === PIRATE && !jackpotVideo && (
+              <div className="jackpot-rays" aria-hidden="true" />
             )}
-            <div className="win-card">
+            {winner === PIRATE && jackpotVideo && cardWaiting && (
+              <JackpotVideo
+                key={`video-${wins}`}
+                muted={muted}
+                onEnded={() => setCardWaiting(false)}
+              />
+            )}
+            {winner !== WINDOWS && winner !== PIRATE && (
+              <Confetti
+                key={`confetti-${wins}`}
+                color={winner.color ?? NEUTRAL}
+              />
+            )}
+            <div
+              className="win-card"
+              data-waiting={winner === PIRATE && cardWaiting ? "" : undefined}
+            >
               <button
                 type="button"
                 className="win-close"
@@ -471,20 +583,28 @@ export function DistroSlots() {
                 <BiX aria-hidden="true" />
               </button>
               <DistroLogo distro={winner} className="win-logo" />
-              <p className="win-kicker">Your next distro is</p>
-              <h3 id="win-name" className="win-name">
+              <p className="win-kicker">
+                {winner === PIRATE ? "You found" : "Your next distro is"}
+              </p>
+              <h3
+                id="win-name"
+                className="win-name"
+                data-gold={winner === PIRATE ? "" : undefined}
+              >
                 {winner.name}
               </h3>
               <div className="win-actions">
-                <a
-                  className="slot-download"
-                  href={winner.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Download
-                  <BiRightArrowAlt aria-hidden="true" />
-                </a>
+                {winner.url && (
+                  <a
+                    className="slot-download"
+                    href={winner.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Download
+                    <BiRightArrowAlt aria-hidden="true" />
+                  </a>
+                )}
                 <button
                   type="button"
                   className="win-again"
