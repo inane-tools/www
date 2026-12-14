@@ -17,13 +17,29 @@ import { useRelease } from "~/components/releases"
 import { site } from "~/data/site"
 import type { AppId } from "~/lib/releases"
 
-export type View = "welcome" | "about" | "cherry" | "fuji"
-export const VIEWS: View[] = ["welcome", "about", "cherry", "fuji"]
+export type View = "welcome" | "about" | "spin-to-lose" | "cherry" | "fuji"
+/**
+ * The nav's boxes, top to bottom. Every view is a section of the home scroll,
+ * in this order.
+ */
+const GROUPS: View[][] = [
+  ["welcome", "about"],
+  ["cherry", "fuji"],
+  ["spin-to-lose"],
+]
+export const VIEWS: View[] = GROUPS.flat()
 const LABELS: Record<View, string> = {
-  welcome: "Welcome",
+  welcome: "Intro",
   about: "About",
+  "spin-to-lose": "Spin to lose",
   cherry: "Cherry",
   fuji: "Fuji",
+}
+
+/** Numbered in the nav: Intro and About. The rest show their icon. */
+const NUMBERS: Partial<Record<View, string>> = {
+  welcome: "1",
+  about: "2",
 }
 
 const href = (view: View) => (view === "welcome" ? "/" : `/#${view}`)
@@ -99,8 +115,14 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         id="top"
         className="site-frame"
         data-scrim={corner ? "corner" : "dim"}
+        data-view={active}
+        data-accent={
+          active === "cherry" || active === "fuji" ? active : undefined
+        }
       >
-        <LumenBackdrop />
+        <LumenBackdrop view={active} />
+        {/* Recolours the backdrop (section 3's slot machine sets the colour). */}
+        <div className="site-tint" aria-hidden="true" />
         <div className="site-scrim site-scrim-corner" aria-hidden="true" />
         <div className="site-scrim site-scrim-dim" aria-hidden="true" />
         <a href="#main" className="skip-link">
@@ -125,6 +147,8 @@ export function SiteFrame({ children }: { children: ReactNode }) {
  * new ones tick in. Screen readers already get the page from the nav's
  * aria-current, so this is hidden from them.
  */
+const hasIcon = (view: View) => view !== "welcome" && !NUMBERS[view]
+
 function PageTag({ active }: { active: View }) {
   const label = active === "welcome" ? "inane.tools" : LABELS[active]
   const [leaving, setLeaving] = useState<{ label: string; id: number } | null>(
@@ -176,13 +200,10 @@ function PageTag({ active }: { active: View }) {
         )}
         <TickerWord key={label} ref={incoming} text={label} />
       </span>
+      {/* Views with an icon in the nav show it here too; the rest, the mark. */}
       <img
-        key={active === "cherry" || active === "fuji" ? active : "inane"}
-        src={
-          active === "cherry" || active === "fuji"
-            ? `/icons/${active}.webp`
-            : "/inane-mark.webp"
-        }
+        key={hasIcon(active) ? active : "inane"}
+        src={hasIcon(active) ? `/icons/${active}.webp` : "/inane-mark.webp"}
         alt=""
         width={32}
         height={32}
@@ -220,8 +241,9 @@ function TickerWord({
 }
 
 /**
- * Welcome and About (as numbers), then the apps. One indicator tile marks the
- * current item and slides between items as the page or the home scroll changes.
+ * Three boxes with a gap between them: Welcome and About (as numbers), then the
+ * apps, then sections 3 and 4 (numbers again). One indicator tile marks the current item and
+ * slides between items as the page or the home scroll changes.
  */
 function SiteNav({ active }: { active: View | null }) {
   const nav = useRef<HTMLElement>(null)
@@ -250,8 +272,12 @@ function SiteNav({ active }: { active: View | null }) {
   }, [active])
   return (
     <nav ref={nav} className="site-nav" aria-label="Main navigation">
-      {VIEWS.map((view) => (
-        <NavRow key={view} view={view} current={active} />
+      {GROUPS.map((group, i) => (
+        <div key={i} className="nav-group">
+          {group.map((view) => (
+            <NavRow key={view} view={view} current={active} />
+          ))}
+        </div>
       ))}
       <span
         className="nav-indicator"
@@ -302,9 +328,9 @@ function NavRow({ view, current }: { view: View; current: View | null }) {
 }
 
 function NavArt({ view }: { view: View }) {
-  // The pages that aren't apps are numbered.
-  if (view === "welcome") return <span className="nav-number">1</span>
-  if (view === "about") return <span className="nav-number">2</span>
+  // Intro and About are numbered; the apps and the slot machine have icons.
+  const number = NUMBERS[view]
+  if (number) return <span className="nav-number">{number}</span>
   return <img src={`/icons/${view}.webp`} alt="" width={32} height={32} />
 }
 

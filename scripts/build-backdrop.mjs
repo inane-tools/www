@@ -3,7 +3,16 @@
 // renderer in its LED look (round dots) and written as two standalone Lumen HTML
 // players, one per theme: public/backdrop/dark.html, public/backdrop/light.html
 //
-//   node scripts/build-backdrop.mjs [path/to/lumen] [--video clip.mp4] [--start 0] [--seconds 20] [--pink] [--invert]
+//   node scripts/build-backdrop.mjs [path/to/lumen] [--video clip.mp4] [--start 0] [--seconds 20] [--pink] [--invert] [--name about]
+//       [--palette cherry] [--brightness 0] [--contrast 30] [--gamma 1] [--pink-floor 0]
+//
+// With --name the players are written as <name>-dark.html and <name>-light.html,
+// for a home section's own backdrop (see app/components/layout/lumen-backdrop.tsx).
+// --palette swaps the logo pinks for an app's icon colours. --brightness,
+// --contrast and --gamma tune the footage's tone before dithering (Lumen's own
+// ranges; a gamma under 1 darkens the mid-tones, for bright skies). With --pink,
+// --pink-floor keeps the rest of the footage faintly lit at that share of its
+// brightness (0 to 1), so leaves and branches show around the blossoms or fruit.
 //
 // With --still <frame> it writes only that frame of the dark theme as a PNG, to
 // scripts/assets/backdrop-still.png (or --out), for the social share images.
@@ -28,6 +37,14 @@ const option = (name) => {
 const video = option("--video")
 const still = option("--still")
 const stillOut = option("--out") ?? path.join("scripts", "assets", "backdrop-still.png")
+const name = option("--name")
+const paletteName = option("--palette") ?? "inane"
+const pinkFloor = Number(option("--pink-floor") ?? 0)
+const tone = {
+  brightness: Number(option("--brightness") ?? 0),
+  contrast: Number(option("--contrast") ?? 30),
+  gamma: Number(option("--gamma") ?? 1),
+}
 const start = Number(option("--start") ?? 0)
 const seconds = Number(option("--seconds") ?? 20)
 const pinkAt = args.indexOf("--pink")
@@ -60,11 +77,45 @@ const LIGHTS = [
   [0.15, 0.85, 0.22, 0.35, 2, 1, 2, 2.2],
 ]
 
-// The dark theme keeps most of the page near-black so the tiles stay readable.
-const THEMES = {
-  dark: ["#050505", "#2a0b1f", "#7a2457", "#ff78c7", "#ffd1ec"],
-  light: ["#f4f4f5", "#fbe3f1", "#ffbfe3", "#ff78c7", "#d93f8f"],
+// Each palette runs from the page surface (no light) to its brightest accent. The
+// dark themes keep most of the page near-black so the tiles stay readable.
+const PALETTES = {
+  // The logo pink.
+  inane: {
+    dark: ["#050505", "#2a0b1f", "#7a2457", "#ff78c7", "#ffd1ec"],
+    light: ["#f4f4f5", "#fbe3f1", "#ffbfe3", "#ff78c7", "#d93f8f"],
+  },
+  // Cherry's icon: a rose disc, from wine red to its pale pink highlight.
+  cherry: {
+    dark: ["#050505", "#2c0b14", "#7c2338", "#d6687f", "#f3b8c2"],
+    light: ["#f4f4f5", "#f8e2e7", "#f0b9c5", "#d6687f", "#9e2540"],
+  },
+  // Fuji's icon: violet in the shadows through blue and teal to green.
+  fuji: {
+    dark: ["#050505", "#1f1036", "#4a2a86", "#2f8a86", "#9fd8a6"],
+    light: ["#f4f4f5", "#e7e0f4", "#c4b6ea", "#4fa6a0", "#3c7a3f"],
+  },
 }
+const THEMES = PALETTES[paletteName]
+if (!THEMES) throw new Error(`Unknown --palette ${paletteName}`)
+
+// Lumen's LED look, dithering light intensity as a grey ramp with the given tone.
+const rendererOptions = (colors) => ({
+  look: "led",
+  mode: "mono",
+  ink: [0, 0, 0],
+  paper: [255, 255, 255],
+  levels: colors.length,
+  algorithm: "bayer8",
+  strength: 1,
+  ...tone,
+  threshold: 128,
+  serpentine: true,
+  invert,
+  bg: hexToRgb(colors[0]),
+  glow: 0,
+  twinkle: 0,
+})
 
 function drawField(frame, rgba) {
   const t = (frame / FRAMES) * Math.PI * 2
@@ -153,34 +204,17 @@ function toPinkness(rgba) {
     const mask = Math.min(1, Math.max(0, (pinkness - 0.06) * 6))
     const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
     const shade = Math.min(1, Math.max(0, (luma - 0.4) / 0.42))
-    const v = 255 * mask * (0.42 + 0.58 * shade)
+    const v = Math.max(255 * mask * (0.42 + 0.58 * shade), 255 * luma * pinkFloor)
     rgba[i] = rgba[i + 1] = rgba[i + 2] = v
   }
 }
 
 const frames = video ? videoFrames() : null
 
-async function build(name, colors) {
+async function build(theme, colors) {
   // Dither the light intensity as a grey ramp, then recolour by index: index 0 is
   // "no light" (the page surface) and the last index the brightest accent.
-  const ren = makeRenderer(W, H, SCALE, {
-    look: "led",
-    mode: "mono",
-    ink: [0, 0, 0],
-    paper: [255, 255, 255],
-    levels: colors.length,
-    algorithm: "bayer8",
-    strength: 1,
-    brightness: 0,
-    contrast: 30,
-    gamma: 1,
-    threshold: 128,
-    serpentine: true,
-    invert,
-    bg: hexToRgb(colors[0]),
-    glow: 0,
-    twinkle: 0,
-  })
+  const ren = makeRenderer(W, H, SCALE, rendererOptions(colors))
   ren.cellPal.splice(0, ren.cellPal.length, ...colors.map(hexToRgb))
   const writer = htmlWriter(ren, W, H)
   const rgba = new Uint8ClampedArray(W * H * 4)
@@ -193,7 +227,11 @@ async function build(name, colors) {
     embed: "page",
     fit: "cover",
   })
-  const file = path.join("public", "backdrop", `${name}.html`)
+  const file = path.join(
+    "public",
+    "backdrop",
+    `${name ? `${name}-` : ""}${theme}.html`
+  )
   await writeFile(file, html)
   console.log(`${file}  ${(html.length / 1024).toFixed(0)} KB`)
 }
@@ -202,12 +240,7 @@ if (still !== undefined) {
   // One frame of the dark theme, at full size (W·SCALE × H·SCALE).
   const { default: sharp } = await import("sharp")
   const colors = THEMES.dark
-  const ren = makeRenderer(W, H, SCALE, {
-    look: "led", mode: "mono", ink: [0, 0, 0], paper: [255, 255, 255],
-    levels: colors.length, algorithm: "bayer8", strength: 1, brightness: 0,
-    contrast: 30, gamma: 1, threshold: 128, serpentine: true, invert,
-    bg: hexToRgb(colors[0]), glow: 0, twinkle: 0,
-  })
+  const ren = makeRenderer(W, H, SCALE, rendererOptions(colors))
   ren.cellPal.splice(0, ren.cellPal.length, ...colors.map(hexToRgb))
   // The output palette (cells, then background) is copied when the renderer is
   // made; recolour it too, as the HTML player does with the cell palette.
@@ -222,5 +255,5 @@ if (still !== undefined) {
   console.log(`${stillOut}  frame ${f}`)
 } else {
   await mkdir(path.join("public", "backdrop"), { recursive: true })
-  for (const [name, colors] of Object.entries(THEMES)) await build(name, colors)
+  for (const [theme, colors] of Object.entries(THEMES)) await build(theme, colors)
 }

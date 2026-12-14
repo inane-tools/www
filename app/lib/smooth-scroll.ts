@@ -42,7 +42,7 @@ export function startSmoothScroll(): () => void {
       current += (target - current) * EASE
       if (Math.abs(target - current) < 0.5) current = target
     }
-    // "instant" skips the CSS smooth scroll-behavior used for anchor links.
+    // "instant", so a smooth scroll-behavior could never ease it a second time.
     window.scrollTo({ top: current, behavior: "instant" })
     frame = page || current !== target ? requestAnimationFrame(step) : 0
   }
