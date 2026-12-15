@@ -176,6 +176,8 @@ export const site = {
 
     repo: "https://github.com/inane-tools/cherry",
     releases: "https://github.com/inane-tools/cherry/releases/latest",
+    /** Cherry's FlatPark listing, the first Linux option. */
+    flatpark: "https://flatpark.org/apps/tools.inane.cherry.electron/",
     downloads: {
       macArm64:
         "https://github.com/inane-tools/cherry/releases/download/v2.4.0/Cherry-2.4.0-mac-arm64.dmg",
@@ -282,7 +284,7 @@ export const site = {
       {
         icon: "integrations",
         title: "Updates",
-        body: "Windows and AppImage builds check GitHub for updates. macOS and Flatpak updates are installed manually.",
+        body: "Windows and AppImage builds check GitHub for updates. FlatPark and other Flatpak installs update with flatpak update, and macOS updates are installed manually.",
       },
     ] satisfies Feature[],
 
@@ -291,6 +293,11 @@ export const site = {
         question: "How do I install Cherry on macOS?",
         answer:
           "Download the Apple Silicon (arm64) or Intel (x64) DMG for your Mac, open it and drag Cherry into Applications. Builds are ad-hoc signed and not notarized, so macOS may ask you to allow Cherry in System Settings → Privacy & Security. Updates are manual: quit Cherry and replace the app in Applications. Your settings and local data are kept; Keychain access or sign-in may need approval again.",
+      },
+      {
+        question: "How do I install Cherry on Linux?",
+        answer:
+          "The easiest way is FlatPark, a Flatpak remote that repackages Cherry's own AppImage from each GitHub release, pinned by checksum, within minutes of the release. Add it with flatpak remote-add --if-not-exists --user flatpark https://dl.flatpark.org/flatpark.flatpakrepo, then run flatpak install --user flatpark tools.inane.cherry.electron. It updates with flatpak update. You can also download the AppImage, which updates itself, or the .flatpak bundle from GitHub Releases.",
       },
       {
         question: "How do I move from Cherry 1.x?",
@@ -315,7 +322,7 @@ export const site = {
       {
         question: "Which platforms are supported?",
         answer:
-          "Cherry is available for Windows and Linux (x86_64), and macOS on Apple Silicon (arm64) and Intel (x64). Windows has a setup installer, Linux has Flatpak and AppImage downloads, and macOS has DMG installers.",
+          "Cherry is available for Windows and Linux (x86_64), and macOS on Apple Silicon (arm64) and Intel (x64). Windows has a setup installer, Linux has FlatPark plus Flatpak and AppImage downloads, and macOS has DMG installers.",
       },
       {
         question: "Where is my data stored?",

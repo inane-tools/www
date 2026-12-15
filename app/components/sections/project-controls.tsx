@@ -17,6 +17,8 @@ import { useRelease } from "~/components/releases"
 import { site, type Project } from "~/data/site"
 import type { AppId } from "~/lib/releases"
 
+type DownloadItem = { label: string; href: string; external?: boolean }
+
 function DownloadMenu({
   label,
   icon: Icon,
@@ -26,7 +28,7 @@ function DownloadMenu({
 }: {
   label: string
   icon: typeof FaApple | typeof WindowsIcon
-  items: { label: string; href: string }[]
+  items: DownloadItem[]
   recommended?: boolean
   detected?: boolean
 }) {
@@ -54,7 +56,13 @@ function DownloadMenu({
         >
           {items.map((item) => (
             <DropdownMenu.Item asChild key={item.href}>
-              <a href={item.href}>{item.label}</a>
+              {item.external ? (
+                <a href={item.href} target="_blank" rel="noreferrer">
+                  {item.label}
+                </a>
+              ) : (
+                <a href={item.href}>{item.label}</a>
+              )}
             </DropdownMenu.Item>
           ))}
         </DropdownMenu.Content>
@@ -85,10 +93,12 @@ export function ProjectDownloads({ project }: { project: AppId }) {
       })
     )
   }, [])
-  const available = (items: { label: string; href?: string }[]) =>
-    items.filter((item): item is { label: string; href: string } =>
-      Boolean(item.href)
-    )
+  const available = (
+    items: (Omit<DownloadItem, "href"> & { href?: string })[]
+  ) => items.filter((item): item is DownloadItem => Boolean(item.href))
+  // Only some apps are on FlatPark; it leads the Linux options when listed.
+  const app = site[project]
+  const flatpark = "flatpark" in app ? app.flatpark : undefined
   const options = [
     {
       platform: "windows",
@@ -110,7 +120,8 @@ export function ProjectDownloads({ project }: { project: AppId }) {
       label: "Linux",
       Icon: FaLinux,
       items: available([
-        { label: "Flatpak · x86_64", href: downloads.flatpak },
+        { label: "FlatPark", href: flatpark, external: true },
+        { label: "Flatpak bundle · x86_64", href: downloads.flatpak },
         { label: "AppImage · x86_64", href: downloads.appimage },
       ]),
     },
@@ -213,9 +224,7 @@ export function ProjectFAQ({
   return (
     <section className="faq" aria-labelledby={`${project}-faq`}>
       <div className="faq-intro">
-        <Heading id={`${project}-faq`}>
-          Frequently asked
-        </Heading>
+        <Heading id={`${project}-faq`}>Frequently asked</Heading>
         <p>
           Something missing?{" "}
           <a href={`${data.repo}/issues`} target="_blank" rel="noreferrer">
