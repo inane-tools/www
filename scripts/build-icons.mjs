@@ -3,6 +3,8 @@
 //   public/inane-favicon.svg   same, at the old URL so stale references get the new mark
 //   public/favicon.ico         16, 32 and 48 px PNGs, for browsers and tools that ask for /favicon.ico
 //   public/apple-touch-icon.png  180 px on the dark surface (iOS fills transparency with black)
+// and the app pages' own favicons, from their icons:
+//   public/icons/favicon-{cherry,fuji,spin-to-lose}.png  64 px
 //
 //   node scripts/build-icons.mjs
 import { readFile, writeFile } from "node:fs/promises"
@@ -62,4 +64,18 @@ const touch = await sharp(Buffer.from(square), { density: 300 })
   .toBuffer()
 await writeFile("public/apple-touch-icon.png", touch)
 
-console.log("favicon.svg, inane-favicon.svg, favicon.ico, apple-touch-icon.png")
+// The pages with an icon of their own show it as their favicon.
+for (const [name, source] of [
+  ["cherry", "public/icons/cherry.png"],
+  ["fuji", "public/icons/fuji.png"],
+  ["spin-to-lose", "public/icons/spin-to-lose.webp"],
+]) {
+  await sharp(source)
+    .resize(64, 64)
+    .png({ compressionLevel: 9 })
+    .toFile(`public/icons/favicon-${name}.png`)
+}
+
+console.log(
+  "favicon.svg, inane-favicon.svg, favicon.ico, apple-touch-icon.png, icons/favicon-*.png"
+)

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { useLocation } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import {
   SocialLinks,
   scrollToView,
@@ -7,9 +7,8 @@ import {
   type View,
 } from "~/components/layout/site-nav"
 import { AppHero } from "~/components/sections/app-hero"
-import { DistroSlots } from "~/components/sections/distro-slots"
 import { APPS, site, type Project } from "~/data/site"
-import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
+import { baseGraph, canonical, favicons, jsonLd, pageMeta } from "~/lib/seo"
 import type { Route } from "./+types/home"
 
 const TITLE = "inane · home of cherry & fuji"
@@ -26,7 +25,10 @@ export function meta() {
   })
 }
 
-export const links: Route.LinksFunction = () => [canonical("/")]
+export const links: Route.LinksFunction = () => [
+  ...favicons(),
+  canonical("/"),
+]
 
 const structuredData = jsonLd([
   ...baseGraph(),
@@ -45,7 +47,12 @@ const structuredData = jsonLd([
 
 export default function Home() {
   const { hash } = useLocation()
+  const navigate = useNavigate()
   const view = useSectionInView(hash)
+  // Spin to lose used to be a section here; old links go to its page.
+  useEffect(() => {
+    if (hash === "#spin-to-lose") navigate("/spin-to-lose", { replace: true })
+  }, [hash, navigate])
   // Arriving with a hash (/#fuji from an app page's back button, a shared
   // link, /#about) lands on that section; otherwise the page starts at the top.
   useEffect(() => {
@@ -65,33 +72,34 @@ export default function Home() {
         {APPS.map((project) => (
           <AppScreen key={project} project={project} />
         ))}
-        <SlotsScreen />
       </div>
     </>
   )
 }
 
-/** The sections after Welcome, top to bottom: About, the apps, then 3. */
-const SECTIONS = ["about", ...APPS, "spin-to-lose"] as const
+/** The sections after Welcome, top to bottom: About, then the apps. Spin to
+ * lose has its own page. */
+const SECTIONS = ["about", ...APPS] as const
+type HomeView = "welcome" | (typeof SECTIONS)[number]
 
 /**
  * Which nav item the home scroll is on: the last section whose top has passed
  * the middle of the window.
  */
-function useSectionInView(hash: string): View {
+function useSectionInView(hash: string): HomeView {
   // Start on the section the URL points at, so arriving at /#cherry from the
   // Cherry page doesn't flick the nav to Welcome before the scroll lands.
-  const [view, setView] = useState<View>(() => {
+  const [view, setView] = useState<HomeView>(() => {
     const id = hash.slice(1)
     return (SECTIONS as readonly string[]).includes(id)
-      ? (id as View)
+      ? (id as HomeView)
       : "welcome"
   })
   useEffect(() => {
     let frame = 0
     const update = () => {
       frame = 0
-      let current: View = "welcome"
+      let current: HomeView = "welcome"
       for (const id of SECTIONS) {
         const section = document.getElementById(id)
         if (section && section.getBoundingClientRect().top <= innerHeight / 2)
@@ -117,8 +125,7 @@ function useSectionInView(hash: string): View {
 
 /**
  * Welcome fills the first screen with its text in the bottom-right corner;
- * About waits one screen below. The apps follow, then section 3's slot
- * machine.
+ * About waits one screen below. The apps follow.
  */
 function WelcomeScreens() {
   return (
@@ -160,31 +167,6 @@ function WelcomeScreens() {
         </div>
       </section>
     </>
-  )
-}
-
-/** Section 3: a toy. The slot machine floats in the middle of the screen and
- * picks your next Linux distro; the text sits in the corner like the other
- * sections. */
-function SlotsScreen() {
-  return (
-    <section
-      id="spin-to-lose"
-      className="screen screen-slots"
-      data-scroll-section
-      aria-labelledby="spin-to-lose-title"
-    >
-      <div className="slots-stage">
-        <DistroSlots />
-      </div>
-      <div className="screen-content">
-        <h2 id="spin-to-lose-title">Let’s get you on Linux</h2>
-        <p>
-          Decision paralysis sucks, I know. Pull the lever and let RNG do it for
-          you.
-        </p>
-      </div>
-    </section>
   )
 }
 

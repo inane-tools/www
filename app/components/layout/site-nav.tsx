@@ -19,12 +19,11 @@ import type { AppId } from "~/lib/releases"
 
 export type View = "welcome" | "about" | "spin-to-lose" | "cherry" | "fuji"
 /**
- * The nav's boxes, top to bottom. Every view is a section of the home scroll,
- * in this order.
+ * The nav's boxes, top to bottom. Every view but Spin to lose (its own page)
+ * is a section of the home scroll, in this order.
  */
 const GROUPS: View[][] = [
-  ["welcome", "about"],
-  ["cherry", "fuji"],
+  ["welcome", "about", "cherry", "fuji"],
   ["spin-to-lose"],
 ]
 export const VIEWS: View[] = GROUPS.flat()
@@ -42,7 +41,13 @@ const NUMBERS: Partial<Record<View, string>> = {
   about: "2",
 }
 
-const href = (view: View) => (view === "welcome" ? "/" : `/#${view}`)
+/** Views with a page of their own rather than a section of the home scroll. */
+const PAGES: Partial<Record<View, string>> = {
+  "spin-to-lose": "/spin-to-lose",
+}
+
+const href = (view: View) =>
+  PAGES[view] ?? (view === "welcome" ? "/" : `/#${view}`)
 
 /**
  * Scrolls the home page to a view's section (Welcome is the top) and puts its
@@ -77,7 +82,40 @@ function frameFor(pathname: string): Frame {
   if (pathname === "/") return { active: "welcome", corner: true }
   const app = pathname.replace(/^\/|\/$/g, "")
   if (app === "cherry" || app === "fuji") return { active: app, corner: false }
+  if (app === "spin-to-lose") return { active: app, corner: true }
   return { active: null, corner: true }
+}
+
+/**
+ * Marks the frame with data-recolouring while its accent (--brand) eases to a
+ * new colour. Controls with their own short colour fades (for hover) would
+ * restart them every frame of that and trail behind the page, so app.css turns
+ * those fades off until the accent settles.
+ */
+function useRecolouring() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const frame = ref.current
+    if (!frame) return
+    const running = new Set<string>()
+    const update = (event: TransitionEvent) => {
+      if (event.target !== frame || !event.propertyName.startsWith("--brand"))
+        return
+      if (event.type === "transitionrun") running.add(event.propertyName)
+      else running.delete(event.propertyName)
+      frame.toggleAttribute("data-recolouring", running.size > 0)
+    }
+    const events = [
+      "transitionrun",
+      "transitionend",
+      "transitioncancel",
+    ] as const
+    for (const type of events) frame.addEventListener(type, update)
+    return () => {
+      for (const type of events) frame.removeEventListener(type, update)
+    }
+  }, [])
+  return ref
 }
 
 const FrameContext = createContext<(frame: Frame) => void>(() => {})
@@ -103,15 +141,25 @@ export function useFrame(active: View | null, corner = false) {
  * Lumen backdrop. The scrim keeps text readable: `corner` fades the page surface
  * in behind the bottom-right corner (for the Welcome and About text); otherwise
  * the whole backdrop is dimmed. Pages set both with useFrame; on the home page
- * they follow the section in view, crossfading between the two.
+ * they follow the section in view, crossfading between the two. Only Welcome
+ * and About have a backdrop; the apps and Spin to lose sit on the paper.
  */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const [frame, setFrame] = useState<Frame>(() => frameFor(pathname))
+  const frameRef = useRecolouring()
   const { active, corner } = frame
+  // Only Welcome and About (and the 404, with the blossom) have a backdrop;
+  // the apps and Spin to lose sit on the plain paper.
+  const appPage = /^\/(cherry|fuji)\/?$/.test(pathname)
+  const backdrop =
+    appPage || (active !== null && active !== "welcome" && active !== "about")
+      ? null
+      : (active ?? "welcome")
   return (
     <FrameContext.Provider value={setFrame}>
       <div
+        ref={frameRef}
         id="top"
         className="site-frame"
         data-scrim={corner ? "corner" : "dim"}
@@ -120,7 +168,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           active === "cherry" || active === "fuji" ? active : undefined
         }
       >
-        <LumenBackdrop view={active} />
+        <LumenBackdrop view={backdrop} />
         {/* Recolours the backdrop (section 3's slot machine sets the colour). */}
         <div className="site-tint" aria-hidden="true" />
         <div className="site-scrim site-scrim-corner" aria-hidden="true" />
@@ -241,9 +289,9 @@ function TickerWord({
 }
 
 /**
- * Three boxes with a gap between them: Welcome and About (as numbers), then the
- * apps, then sections 3 and 4 (numbers again). One indicator tile marks the current item and
- * slides between items as the page or the home scroll changes.
+ * Two boxes with a gap between them: the home scroll (Welcome and About as
+ * numbers, then the apps), then Spin to lose. One indicator tile marks the
+ * current item and slides between items as the page or the home scroll changes.
  */
 function SiteNav({ active }: { active: View | null }) {
   const nav = useRef<HTMLElement>(null)
@@ -308,9 +356,9 @@ function NavRow({ view, current }: { view: View; current: View | null }) {
       className={`nav-item nav-item-${view}`}
       aria-current={active ? "page" : undefined}
       onClick={(event) => {
-        // On the home page every view is a section of the same scroll: glide
-        // there instead of navigating.
-        if (pathname === "/") {
+        // On the home page its sections are one scroll: glide there instead of
+        // navigating.
+        if (pathname === "/" && !PAGES[view]) {
           event.preventDefault()
           scrollToView(view)
         } else if (current) setNavDirection(current, view)

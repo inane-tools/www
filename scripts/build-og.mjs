@@ -2,13 +2,16 @@
 //   public/og/home.jpg    the glass blossom over the home page backdrop, dimmed like the app cards
 //   public/og/cherry.jpg  Cherry's icon, name and description beside its screenshot
 //   public/og/fuji.jpg    the same for Fuji
+//   public/og/spin-to-lose.jpg  Spin to lose's icon and name beside its slot machine
+//                         (scripts/assets/spin-to-lose-slots.png, from capture-slots.mjs)
 // All three sit on a frame of the Lumen backdrop (scripts/assets/backdrop-still.png,
 // from `node scripts/build-backdrop.mjs … --still 30`), as on the site.
 // and the square glass blossom used as the search logo and home screen icon:
 //   public/logo.png       512 px (Organization logo in the structured data)
 //   public/icon-192.png, public/icon-512.png  web manifest icons on the dark surface
 //
-//   node scripts/build-og.mjs
+//   node scripts/build-og.mjs [card …]   (all of them, or only the named cards,
+//                                         e.g. spin-to-lose)
 //
 // Text is set in Onest (the site's font, as in Cherry): static TTFs in
 // scripts/assets/fonts/ (OFL), converted from @fontsource/onest's WOFF2 files,
@@ -111,7 +114,17 @@ async function home() {
 /** Icon, name and description on the left; the screenshot running off the right. */
 async function app(
   name,
-  { icon, title, description, descWidth = 480, platforms, shot, shotWidth }
+  {
+    icon,
+    title,
+    description,
+    descWidth = 480,
+    platforms,
+    shot,
+    shotWidth,
+    // Whole and centred on the right, instead of running off the corner.
+    shotFit = false,
+  }
 ) {
   const ICON = 96
   const iconImg = await sharp(icon).resize(ICON, ICON).png().toBuffer()
@@ -153,18 +166,24 @@ async function app(
   const layers = [
     { input: await backdrop(), top: 0, left: 0 },
     { input: scrim(), top: 0, left: 0 },
-    {
-      input: await sharp(shotImg.data)
-        .extract({
-          left: 0,
-          top: 0,
-          width: Math.min(shotImg.info.width, W - 580),
-          height: Math.min(shotImg.info.height, H - 96),
-        })
-        .toBuffer(),
-      top: 96,
-      left: 580,
-    },
+    shotFit
+      ? {
+          input: shotImg.data,
+          top: Math.round((H - shotImg.info.height) / 2),
+          left: W - shotImg.info.width - 24,
+        }
+      : {
+          input: await sharp(shotImg.data)
+            .extract({
+              left: 0,
+              top: 0,
+              width: Math.min(shotImg.info.width, W - 580),
+              height: Math.min(shotImg.info.height, H - 96),
+            })
+            .toBuffer(),
+          top: 96,
+          left: 580,
+        },
     { input: iconImg, top: y, left },
   ]
   y += ICON + gaps[0]
@@ -176,9 +195,12 @@ async function app(
   await save(name, layers)
 }
 
+const only = process.argv.slice(2)
+const wanted = (name) => only.length === 0 || only.includes(name)
+
 await mkdir(path.join("public", "og"), { recursive: true })
-await home()
-await app("cherry", {
+if (wanted("home")) await home()
+if (wanted("cherry")) await app("cherry", {
   icon: "public/icons/cherry.png",
   title: "Cherry",
   description: "A YouTube Music desktop client. Your music, my way.",
@@ -186,7 +208,7 @@ await app("cherry", {
   shot: "public/screenshot-compact.webp",
   shotWidth: 980,
 })
-await app("fuji", {
+if (wanted("fuji")) await app("fuji", {
   icon: "public/icons/fuji.png",
   title: "Fuji",
   description: "An iCloud Photos client for the rest of us.",
@@ -195,6 +217,16 @@ await app("fuji", {
   platforms: "Windows · Linux",
   shot: "public/fuji-dark.webp",
   shotWidth: 980,
+})
+if (wanted("spin-to-lose")) await app("spin-to-lose", {
+  icon: "public/icons/spin-to-lose.webp",
+  title: "Spin to lose",
+  description: "Let’s get you on Linux.\nPull the lever, let RNG pick.",
+  descWidth: 520,
+  platforms: "A Linux distro slot machine",
+  shot: "scripts/assets/spin-to-lose-slots.png",
+  shotWidth: 640,
+  shotFit: true,
 })
 
 /** The glass blossom centred on a square, `padding` as a fraction of the side. */
@@ -211,6 +243,8 @@ async function square(size, padding, background) {
     create: { width: size, height: size, channels: 4, background },
   }).composite([{ input: mark, gravity: "center" }])
 }
+
+if (only.length > 0) process.exit(0)
 
 const clear = { r: 0, g: 0, b: 0, alpha: 0 }
 const dark = { r: 5, g: 5, b: 5, alpha: 1 }

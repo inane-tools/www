@@ -1,7 +1,8 @@
 import { Link } from "react-router"
 import { BiRightArrowAlt, BiSolidError } from "react-icons/bi"
 import { useFrame } from "~/components/layout/site-nav"
-import { pageMeta } from "~/lib/seo"
+import { favicons, pageMeta } from "~/lib/seo"
+import type { Route } from "./+types/not-found"
 
 // Any URL that isn't a page. Prerendered to /404 and served by Cloudflare as
 // 404.html with a 404 status (see wrangler.toml and scripts/copy-404.mjs), so
@@ -16,6 +17,8 @@ export function meta() {
     index: false,
   })
 }
+
+export const links: Route.LinksFunction = () => favicons()
 
 export default function NotFound() {
   useFrame(null, true)

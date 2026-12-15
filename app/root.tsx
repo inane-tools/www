@@ -15,9 +15,9 @@ import { SiteFrame } from "~/components/layout/site-nav"
 import { startSmoothScroll } from "~/lib/smooth-scroll"
 import "./app.css"
 
+// Favicons are set per page (favicons() in ~/lib/seo), so the app pages can
+// show their own icons.
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-  { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
   { rel: "manifest", href: "/site.webmanifest" },
 ]
@@ -38,12 +38,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta
           name="theme-color"
           media="(prefers-color-scheme: dark)"
-          content="#050505"
+          content="#221a1f"
         />
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"
-          content="#f4f4f5"
+          content="#f4efe6"
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Meta />

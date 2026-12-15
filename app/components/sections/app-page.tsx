@@ -8,7 +8,7 @@ import {
 import { useRelease } from "~/components/releases"
 import { site, type Feature, type Project } from "~/data/site"
 import type { AppId } from "~/lib/releases"
-import { baseGraph, canonical, jsonLd, pageMeta } from "~/lib/seo"
+import { baseGraph, canonical, favicons, jsonLd, pageMeta } from "~/lib/seo"
 
 // Search and share text for each app page: short lowercase "app · tagline" titles, and
 // descriptions near 155 characters, so Google shows them whole.
@@ -38,7 +38,7 @@ export function appMeta(project: Project) {
 }
 
 export function appLinks(project: Project) {
-  return [canonical(`/${project}`)]
+  return [...favicons(project), canonical(`/${project}`)]
 }
 
 export function AppPage({ project }: { project: Project }) {
@@ -105,9 +105,25 @@ export function AppPage({ project }: { project: Project }) {
       />
       <div className="app-page page-view page-view-product">
         <AppBar project={project} />
+        {/* The content sits on sheets lifted off the paper: the intro (with a
+            faded screenshot behind the tagline), the disclaimer, the
+            features, the questions. */}
+        <div className="app-sheet app-sheet-intro">
+          <MastheadShot project={project} />
+          <div className="app-masthead">
+            <img src={`/icons/${project}.webp`} alt="" width={88} height={88} />
+            <p>{app.tagline}</p>
+          </div>
+          <div className="app-intro">
+            {app.about.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </div>
+
         {"disclaimer" in app && (
           <section
-            className="app-section app-disclaimer"
+            className="app-sheet app-disclaimer"
             aria-labelledby="disclaimer-title"
           >
             <h2 id="disclaimer-title">
@@ -117,50 +133,68 @@ export function AppPage({ project }: { project: Project }) {
             <p>{app.disclaimer}</p>
           </section>
         )}
-        <div className="app-intro">
-          {app.about.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+
+        <div className="app-sheet">
+          <section className="app-section" aria-labelledby="features-title">
+            <h2 id="features-title">Features</h2>
+            {showcase.length > 0 && (
+              <div className="feature-showcase">
+                {showcase.map((feature) => (
+                  <article key={feature.title} className="feature-row">
+                    <div className="feature-image">
+                      <FeatureImage image={feature.image!} />
+                    </div>
+                    <div className="feature-text">
+                      <FeatureTags tags={feature.tags} />
+                      <h3>{feature.title}</h3>
+                      <p>{feature.body}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+            {rest.length > 0 && (
+              <dl className="feature-list">
+                {rest.map((feature) => (
+                  <div key={feature.title}>
+                    <dt>
+                      {feature.title}
+                      <FeatureTags tags={feature.tags} />
+                    </dt>
+                    <dd>{feature.body}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
         </div>
 
-        <section className="app-section" aria-labelledby="features-title">
-          <h2 id="features-title">Features</h2>
-          {showcase.length > 0 && (
-            <div className="feature-showcase">
-              {showcase.map((feature) => (
-                <article key={feature.title} className="feature-row">
-                  <div className="feature-image">
-                    <FeatureImage image={feature.image!} />
-                  </div>
-                  <div className="feature-text">
-                    <FeatureTags tags={feature.tags} />
-                    <h3>{feature.title}</h3>
-                    <p>{feature.body}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-          {rest.length > 0 && (
-            <dl className="feature-list">
-              {rest.map((feature) => (
-                <div key={feature.title}>
-                  <dt>
-                    {feature.title}
-                    <FeatureTags tags={feature.tags} />
-                  </dt>
-                  <dd>{feature.body}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </section>
-
-        <div className="app-section app-faq">
-          <ProjectFAQ project={project} heading="h2" />
+        <div className="app-sheet">
+          <div className="app-section app-faq">
+            <ProjectFAQ project={project} heading="h2" />
+          </div>
         </div>
       </div>
     </>
+  )
+}
+
+/** The app's own screenshots, light and dark, for the intro sheet. */
+const SHOTS: Record<Project, { light: string; dark: string }> = {
+  cherry: { light: "/screenshot-light.webp", dark: "/screenshot-compact.webp" },
+  fuji: site.fuji.screenshots,
+}
+
+/** The app's screenshot in the intro sheet's top-right corner, fading out
+ * towards the tagline and the text below. Decorative: the features show it
+ * properly. */
+function MastheadShot({ project }: { project: Project }) {
+  const shots = SHOTS[project]
+  return (
+    <div className="app-masthead-shot" aria-hidden="true">
+      <img className="themed-light" src={shots.light} alt="" decoding="async" />
+      <img className="themed-dark" src={shots.dark} alt="" decoding="async" />
+    </div>
   )
 }
 

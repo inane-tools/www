@@ -49,41 +49,76 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Neutral dark palette; light-mode roles are defined below. */
+/* Dark palette: dark paper tinted by the accent, so it follows the section in
+   view (and the pulled distro) like Cherry's artwork wash. Restated on the frame,
+   where each section sets --brand; light-mode roles are defined below. Each
+   tint's strength follows the accent's own chroma, so a change between two
+   accents fades through neutral rather than flipping hue halfway. */
 :root,
-.dark {
-  --background: #050505;
-  --foreground: #fafafa;
-  --card: #161616;
-  --card-foreground: #fafafa;
-  --popover: #1c1c1c;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #0a0a0a;
-  --secondary: #242424;
-  --secondary-foreground: #fafafa;
-  --muted: #202020;
-  --muted-foreground: #a3a3a3;
-  --accent: #282828;
-  --accent-foreground: #fafafa;
+.dark,
+.dark .site-frame {
+  --background: oklch(from var(--brand) 0.2 calc(c * 0.215) h);
+  --foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --card: oklch(from var(--brand) 0.245 calc(c * 0.231) h);
+  --card-foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --popover: oklch(from var(--brand) 0.27 calc(c * 0.246) h);
+  --popover-foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --primary: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --primary-foreground: oklch(from var(--brand) 0.18 calc(c * 0.154) h);
+  --secondary: oklch(from var(--brand) 0.3 calc(c * 0.246) h);
+  --secondary-foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --muted: oklch(from var(--brand) 0.275 calc(c * 0.215) h);
+  --muted-foreground: oklch(from var(--brand) 0.76 calc(c * 0.169) h);
+  --accent: oklch(from var(--brand) 0.32 calc(c * 0.277) h);
+  --accent-foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
   --destructive: #fafafa;
-  --border: #303030;
-  --input: #303030;
-  --ring: #6f6f6f;
+  --border: oklch(from var(--brand) 0.34 calc(c * 0.231) h);
+  --input: oklch(from var(--brand) 0.34 calc(c * 0.231) h);
+  --ring: oklch(from var(--brand) 0.6 calc(c * 0.231) h);
   --chart-1: #fafafa;
   --chart-2: #d4d4d4;
   --chart-3: #a3a3a3;
   --chart-4: #737373;
   --chart-5: #404040;
   --radius: 0.75rem;
-  --sidebar: #050505;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #1c1c1c;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #242424;
-  --sidebar-ring: #6f6f6f;
+  --sidebar: var(--background);
+  --sidebar-foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --sidebar-primary: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --sidebar-primary-foreground: oklch(from var(--brand) 0.18 calc(c * 0.154) h);
+  --sidebar-accent: var(--popover);
+  --sidebar-accent-foreground: oklch(from var(--brand) 0.96 calc(c * 0.092) h);
+  --sidebar-border: var(--secondary);
+  --sidebar-ring: var(--ring);
+}
+/* Browsers without relative colours (iOS Safari before 18) can't derive the
+   tint, which would leave every dark role invalid; they get a fixed warm dark
+   paper instead. */
+@supports not (color: oklch(from red l c h)) {
+  :root,
+  .dark,
+  .dark .site-frame {
+    --background: #1d1619;
+    --foreground: #f6f0f2;
+    --card: #261e22;
+    --card-foreground: #f6f0f2;
+    --popover: #2c2328;
+    --popover-foreground: #f6f0f2;
+    --primary: #f6f0f2;
+    --primary-foreground: #18121a;
+    --secondary: #33292e;
+    --secondary-foreground: #f6f0f2;
+    --muted: #2e2529;
+    --muted-foreground: #bdb0b5;
+    --accent: #382c32;
+    --accent-foreground: #f6f0f2;
+    --border: #3d3237;
+    --input: #3d3237;
+    --ring: #8a7c82;
+    --sidebar-foreground: #f6f0f2;
+    --sidebar-primary: #f6f0f2;
+    --sidebar-primary-foreground: #18121a;
+    --sidebar-accent-foreground: #f6f0f2;
+  }
 }
 
 @layer base {
@@ -248,35 +283,39 @@ button:focus-visible {
 
 /* Theme roles apply to page content, controls and overlays together. */
 :root {
+  /* Every colour change (the section's accent, the pulled distro's tint, the
+     scrims and backdrop) eases on this one slow, soft curve, so they move
+     together. */
+  --colour-fade: 900ms cubic-bezier(0.4, 0, 0.2, 1);
   color-scheme: dark;
 }
 :root:not(.dark) {
   color-scheme: light;
-  --background: #f4f4f5;
-  --foreground: #18181b;
-  --card: #ffffff;
+  --background: #f4efe6;
+  --foreground: #24201b;
+  --card: #fbf8f2;
   --card-foreground: #18181b;
-  --popover: #ffffff;
+  --popover: #fbf8f2;
   --popover-foreground: #18181b;
   --primary: #18181b;
   --primary-foreground: #fafafa;
-  --secondary: #ededf0;
+  --secondary: #ebe5da;
   --secondary-foreground: #18181b;
-  --muted: #ededf0;
-  --muted-foreground: #5b5b63;
-  --accent: #e4e4e7;
+  --muted: #ebe5da;
+  --muted-foreground: #645d53;
+  --accent: #e4ddd0;
   --accent-foreground: #18181b;
   --destructive: #b91c1c;
-  --border: #dedee3;
-  --input: #dedee3;
+  --border: #ddd5c7;
+  --input: #ddd5c7;
   --ring: #71717a;
-  --sidebar: #f4f4f5;
+  --sidebar: #f4efe6;
   --sidebar-foreground: #18181b;
   --sidebar-primary: #18181b;
   --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #e4e4e7;
+  --sidebar-accent: #e4ddd0;
   --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #dedee3;
+  --sidebar-border: #ddd5c7;
   --sidebar-ring: #71717a;
   --chart-1: #18181b;
   --chart-2: #3f3f46;
@@ -303,7 +342,6 @@ button:focus-visible {
     flex: none;
   }
 }
-
 
 :root {
   --release-codename: var(--brand-text);
@@ -491,20 +529,36 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 600ms ease-out;
+  transition: opacity var(--colour-fade);
 }
 .lumen-backdrop-layer[data-ready] {
   opacity: 1;
+}
+/* Ink on paper: the dark player inverted (hue kept), multiplied onto the paper
+   so its lit dots print as dark ink and its black drops out. In the dark it
+   plays as is, screened on, so the dots glow on the tinted paper. */
+.lumen-backdrop {
+  opacity: 0.8;
+  filter: invert(1) hue-rotate(180deg) saturate(1.1);
+  mix-blend-mode: multiply;
+}
+.dark .lumen-backdrop {
+  opacity: 0.6;
+  filter: saturate(0.9);
+  mix-blend-mode: screen;
+}
+.lumen-backdrop {
+  transition: opacity var(--colour-fade);
+}
+/* Off for the apps and Spin to lose: faded out, then emptied. */
+.site-frame .lumen-backdrop[data-hidden] {
+  opacity: 0;
 }
 .lumen-backdrop iframe {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
-}
-.dark .lumen-backdrop-light,
-:root:not(.dark) .lumen-backdrop-dark {
-  display: none;
 }
 
 /* Site frame: the nav rail (dock on phones) beside the page content. */
@@ -646,7 +700,7 @@ body {
     );
   }
   .screen {
-    padding: 24px 8px 148px;
+    padding: 24px 8px 100px;
   }
 }
 
@@ -686,6 +740,9 @@ body {
 }
 .page-view-about {
   view-transition-name: page-about;
+}
+.page-view-spin-to-lose {
+  view-transition-name: page-spin-to-lose;
 }
 .page-view-product {
   view-transition-name: page-product;
@@ -860,10 +917,84 @@ body {
   --section-gap: 96px;
   display: flex;
   flex-direction: column;
-  padding-bottom: 64px;
+  padding-bottom: 12px;
 }
-.app-page > * + * {
+/* The content's sheet: everything under the bar on the card colour, boxed like
+   the nav and the bar, 12px under the bar. */
+.app-sheet {
+  display: flex;
+  /* The bar's width, so their edges line up. */
+  width: min(100%, 1040px);
+  flex-direction: column;
+  margin: 12px auto 0;
+  padding: 48px 32px 56px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 10px 30px rgb(0 0 0 / 0.12);
+}
+.app-sheet > * + * {
   margin-top: var(--section-gap);
+}
+/* The intro sheet carries the app's screenshot in its top-right corner,
+   fading out to the left and down so the tagline and text stay clear. */
+.app-sheet-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.app-sheet-intro > :not(.app-masthead-shot) {
+  position: relative;
+}
+.app-masthead-shot + .app-masthead {
+  margin-top: 0;
+}
+.app-masthead-shot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: min(62%, 640px);
+  height: 340px;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 55%),
+    linear-gradient(to bottom, #000 25%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 55%),
+    linear-gradient(to bottom, #000 25%, transparent 100%);
+  mask-composite: intersect;
+}
+.app-masthead-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  opacity: 0.85;
+}
+/* The app's icon and tagline open the sheet. */
+.app-sheet > .app-masthead {
+  display: flex;
+  width: min(100%, 1040px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-inline: auto;
+}
+.app-masthead img {
+  width: 88px;
+  height: 88px;
+}
+.app-masthead p {
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.app-sheet > .app-masthead + * {
+  margin-top: 40px;
 }
 .app-section {
   width: min(100%, 1040px);
@@ -1019,13 +1150,13 @@ body {
   }
 }
 
-/* An app's disclaimer (Cherry's, Fuji's): an amber card at the top of the page, under the bar. */
-.app-disclaimer {
+/* An app's disclaimer (Cherry's, Fuji's): its own amber sheet under the intro,
+   with the text lined up with the other sheets'. */
+.app-sheet.app-disclaimer {
   --amber-bg: #fef3c7;
   --amber-title: #92400e;
   --amber-text: #78350f;
-  padding: 16px 20px;
-  border-radius: 12px;
+  padding: 24px 32px;
   background: var(--amber-bg);
 }
 .dark .app-disclaimer {
@@ -1049,19 +1180,14 @@ body {
   height: 18px;
   flex-shrink: 0;
 }
+.app-sheet.app-disclaimer > p {
+  margin-top: 0;
+}
 .app-disclaimer p {
   color: var(--amber-text);
   font-size: 13px;
   line-height: 1.55;
 }
-/* 12px under the bar, the same gap as between the nav and the page. */
-.app-page > .app-disclaimer {
-  margin-top: 12px;
-}
-.app-page > .app-disclaimer + .app-intro {
-  margin-top: 40px;
-}
-
 @media (max-width: 767px) {
   .app-page {
     --section-gap: 64px;
@@ -1109,7 +1235,7 @@ body {
     padding-bottom: 0;
   }
   .screen {
-    padding-bottom: calc(148px + env(safe-area-inset-bottom));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1201,9 +1327,8 @@ body {
   display: none;
 }
 
-.app-page > .app-intro {
+.app-sheet > .app-intro {
   width: min(100%, 1040px);
-  margin-top: 48px;
   margin-inline: auto;
 }
 /* The app's about text leads the page, under the bar. */
@@ -1241,15 +1366,36 @@ body {
   .site-main:has(.app-bar) {
     padding-bottom: calc(152px + env(safe-area-inset-bottom));
   }
-  /* The bar is at the bottom here, so the page starts with the about text. */
-  .app-page > .app-intro {
-    margin-top: 16px;
+  /* Phones can't install the desktop builds, so the bar keeps only GitHub. */
+  .app-bar :is(.download-button, .download-note) {
+    display: none;
   }
-  .app-page > .app-disclaimer {
-    margin-top: 16px;
+  /* The bar is at the bottom here, so the first sheet starts the page; the
+     rest are 8px apart, the phone layout's gap. */
+  .app-sheet {
+    margin-top: 8px;
+    padding: 28px 18px 40px;
   }
-  .app-page > .app-disclaimer + .app-intro {
-    margin-top: 32px;
+  .app-bar + .app-sheet {
+    margin-top: 0;
+  }
+  .app-masthead-shot {
+    width: 72%;
+    height: 220px;
+  }
+  /* With the downloads gone there's room for the app's icon again. */
+  .site-frame .app-bar > img {
+    display: block;
+  }
+  .app-masthead img {
+    width: 72px;
+    height: 72px;
+  }
+  .app-sheet > .app-masthead + * {
+    margin-top: 28px;
+  }
+  .app-sheet.app-disclaimer {
+    padding: 20px 18px;
   }
 }
 
@@ -1293,6 +1439,9 @@ body {
 
 /* Not found: the backdrop drained to grey, a warning in place of the blossom. */
 .site-frame:has(.not-found) .lumen-backdrop {
+  filter: invert(1) grayscale(1);
+}
+.dark .site-frame:has(.not-found) .lumen-backdrop {
   filter: grayscale(1) brightness(0.85);
 }
 .not-found-icon {
@@ -1344,7 +1493,7 @@ body {
   flex-direction: column;
   align-items: center;
 }
-/* The nav is cut into three boxes (home, apps, pages), 12px apart: the same
+/* The nav is cut into two boxes (the home scroll, then Spin to lose), 12px apart: the same
    gap as between the boxes and the window edge. The indicator is placed against
    the whole nav, so it can slide from box to box. */
 .site-nav {
@@ -1511,6 +1660,34 @@ body {
     flex-direction: row;
     transform: none;
   }
+  /* A fade of the page colour behind the dock, so content scrolling under it
+     doesn't clash with it. On the app pages it also runs up behind the app
+     bar (which sits just above the dock) and a little past it; there it
+     belongs to the page, so it can sit between the content and the app bar,
+     which is layered within the page. */
+  :is(.site-sidebar, .app-page)::before {
+    content: "";
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    height: calc(104px + env(safe-area-inset-bottom));
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--background) 0%,
+      color-mix(in srgb, var(--background) 88%, transparent) 50%,
+      transparent 100%
+    );
+  }
+  .app-page::before {
+    z-index: 40;
+    height: calc(188px + env(safe-area-inset-bottom));
+  }
+  .site-frame:has(.app-page) .site-sidebar::before {
+    display: none;
+  }
   .site-nav {
     width: 100%;
     flex-direction: row;
@@ -1531,7 +1708,7 @@ body {
 /* The page scrim follows the home scroll: the corner fade behind Welcome and
    About, the full dim behind the apps, crossfading between them. */
 .site-scrim {
-  transition: opacity 500ms ease-out;
+  transition: opacity var(--colour-fade);
 }
 .site-frame[data-scrim="corner"] .site-scrim-dim,
 .site-frame[data-scrim="dim"] .site-scrim-corner {
@@ -1971,7 +2148,7 @@ body {
   }
 }
 
-.app-disclaimer {
+.app-sheet.app-disclaimer {
   border: 1px solid color-mix(in srgb, var(--amber-title) 30%, transparent);
   border-radius: 0;
 }
@@ -2660,8 +2837,24 @@ body {
 }
 .site-frame {
   transition:
-    --brand 500ms ease,
-    --brand-text 500ms ease;
+    --brand var(--colour-fade),
+    --brand-text var(--colour-fade);
+}
+/* While the accent eases (set by site-nav.tsx), controls drop their own short
+   hover fades, so their colours follow the page frame by frame instead of
+   trailing it. */
+.site-frame[data-recolouring]
+  :is(
+    .download-button,
+    .project-learn-more,
+    .project-icon-link,
+    .social-links a,
+    .faq-item,
+    .faq-question,
+    .nav-item,
+    .slot-mute
+  ) {
+  transition: none !important;
 }
 .site-frame[data-view="spin-to-lose"][data-pulled] {
   --brand: oklch(from var(--pulled) clamp(0.55, l, 0.75) c h);
@@ -2678,7 +2871,7 @@ body {
   mix-blend-mode: color;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 600ms ease;
+  transition: opacity var(--colour-fade);
 }
 .site-frame[data-view="spin-to-lose"][data-pulled] .site-tint {
   opacity: 1;
@@ -2712,4 +2905,75 @@ body {
     --ball: 34px;
     width: 52px;
   }
+}
+
+/* Paper + pastel: a warm paper tone with soft pastel washes (the section's
+   accent in one corner). The washes sit over the backdrop, masked by noise so
+   the colour itself is grainy, and a fine paper grain and slow mottling lie
+   over everything. */
+:root {
+  --wash: 26%;
+  --grain-opacity: 0.06;
+}
+:root:not(.dark) {
+  --wash: 50%;
+  --grain-opacity: 0.14;
+}
+body {
+  background-color: var(--background);
+}
+/* The paper itself, on the frame so the dark paper takes the section's tint
+   (and eases with it); it sits under the backdrop. */
+.site-frame::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--background);
+}
+.site-frame::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      70% 60% at 0% 0%,
+      color-mix(in srgb, #f5b8c8 var(--wash), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      60% 55% at 100% 10%,
+      color-mix(in srgb, #b9d9f0 var(--wash), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      65% 60% at 90% 100%,
+      color-mix(in srgb, var(--brand) var(--wash), transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      55% 50% at 5% 100%,
+      color-mix(in srgb, #c9e8c9 var(--wash), transparent),
+      transparent 72%
+    );
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1.8 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1.8 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 2.2 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.dark body::after {
+  mix-blend-mode: screen;
 }

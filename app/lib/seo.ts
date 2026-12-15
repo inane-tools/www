@@ -55,6 +55,26 @@ export function pageMeta({
   ]
 }
 
+/**
+ * A page's favicon links: the blossom, or a page's own icon (built by
+ * scripts/build-icons.mjs) for the app pages and Spin to lose.
+ */
+export function favicons(page?: "cherry" | "fuji" | "spin-to-lose") {
+  if (page)
+    return [
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "64x64",
+        href: `/icons/favicon-${page}.png`,
+      },
+    ]
+  return [
+    { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+    { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+  ]
+}
+
 /** The canonical link for a path; "/" is the site root with its slash. */
 export function canonical(path: string) {
   return { rel: "canonical", href: `${site.url}${path}` }
