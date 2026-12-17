@@ -513,8 +513,8 @@ body {
   overflow-x: clip;
 }
 
-/* Lumen backdrop behind the home page; the tiles stay opaque above it. */
-.lumen-backdrop {
+/* The blossom backdrop behind the home page (app/components/layout/backdrop.tsx). */
+.site-backdrop {
   position: fixed;
   inset: 0 0 auto;
   z-index: -1;
@@ -523,42 +523,37 @@ body {
   height: 100vh;
   height: 100lvh;
   pointer-events: none;
-}
-/* One layer per section's player, stacked; a new one fades in over the old. */
-.lumen-backdrop-layer {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
   transition: opacity var(--colour-fade);
 }
-.lumen-backdrop-layer[data-ready] {
-  opacity: 1;
+/* The same in both themes: the tiles screened onto a dark plum base of their
+   own (the dark paper), so the sky and blossom keep the colours they have in
+   dark mode on the light paper too. The canvas is clear between the tiles. */
+:root {
+  --backdrop-paper: #1d1619;
+  --backdrop-ink: #f6f0f2;
 }
-/* Ink on paper: the dark player inverted (hue kept), multiplied onto the paper
-   so its lit dots print as dark ink and its black drops out. In the dark it
-   plays as is, screened on, so the dots glow on the tinted paper. */
-.lumen-backdrop {
-  opacity: 0.8;
-  filter: invert(1) hue-rotate(180deg) saturate(1.1);
-  mix-blend-mode: multiply;
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --backdrop-paper: oklch(from #ff78c7 0.2 calc(c * 0.215) h);
+    --backdrop-ink: oklch(from #ff78c7 0.96 calc(c * 0.092) h);
+  }
 }
-.dark .lumen-backdrop {
+.site-backdrop {
+  background: var(--backdrop-paper);
+}
+.site-backdrop canvas {
   opacity: 0.6;
   filter: saturate(0.9);
   mix-blend-mode: screen;
 }
-.lumen-backdrop {
-  transition: opacity var(--colour-fade);
-}
 /* Off for the apps and Spin to lose: faded out, then emptied. */
-.site-frame .lumen-backdrop[data-hidden] {
+.site-frame .site-backdrop[data-hidden] {
   opacity: 0;
 }
-.lumen-backdrop iframe {
+.site-backdrop canvas {
   display: block;
   width: 100%;
   height: 100%;
-  border: 0;
 }
 
 /* Site frame: the nav rail (dock on phones) beside the page content. */
@@ -569,25 +564,27 @@ body {
 :root.dark {
   --brand-text: #ff8fd0;
 }
-/* On an app's section of the home page and on its page, the accent follows the
-   app's backdrop (its icon colours): rose for Cherry, teal for Fuji. Set on the
-   frame, so the nav's highlight follows too; the codename colour is restated
-   because it is resolved where it is declared. */
-.site-frame[data-accent="cherry"] {
+/* An app's accent (its icon colours): rose for Cherry, teal for Fuji. On its
+   page it's set on the frame, so the paper, the nav's highlight and everything
+   else follow. On the home page it's set on the app's card alone: the palette
+   is resolved on the frame, so the paper keeps one colour while the card's
+   codename and buttons take the app's (the codename colour is restated for
+   the same reason). */
+[data-accent="cherry"] {
   --brand: #e0708a;
   --brand-text: #b23a57;
 }
-.dark .site-frame[data-accent="cherry"] {
+.dark [data-accent="cherry"] {
   --brand-text: #f4a3b5;
 }
-.site-frame[data-accent="fuji"] {
+[data-accent="fuji"] {
   --brand: #4fb8a4;
   --brand-text: #1f7a6a;
 }
-.dark .site-frame[data-accent="fuji"] {
+.dark [data-accent="fuji"] {
   --brand-text: #8fdcc4;
 }
-.site-frame[data-accent] {
+[data-accent] {
   --release-codename: var(--brand-text);
 }
 .site-main {
@@ -613,22 +610,14 @@ body {
   }
 }
 
-/* Readability over the backdrop. Corner pages fade the page surface in behind the
-   bottom-right corner; other pages dim the whole backdrop so longer text reads. */
+/* Readability over the backdrop: pages with longer text dim the whole
+   backdrop. Corner pages (Welcome, the 404) leave it as is. */
 .site-scrim {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, var(--background) 84%, transparent);
-}
-.site-scrim-corner {
-  background: radial-gradient(
-    ellipse 85% 85% at 100% 100%,
-    var(--background) 42%,
-    color-mix(in srgb, var(--background) 70%, transparent) 62%,
-    transparent 100%
-  );
 }
 
 /* Welcome page: two screens. Each fills the window with its text in the
@@ -691,14 +680,6 @@ body {
   gap: 12px;
 }
 @media (max-width: 767px) {
-  .site-scrim-corner {
-    background: linear-gradient(
-      to top,
-      var(--background) 35%,
-      color-mix(in srgb, var(--background) 70%, transparent) 60%,
-      transparent 85%
-    );
-  }
   .screen {
     padding: 24px 8px 100px;
   }
@@ -1438,10 +1419,10 @@ body {
 }
 
 /* Not found: the backdrop drained to grey, a warning in place of the blossom. */
-.site-frame:has(.not-found) .lumen-backdrop {
+.site-frame:has(.not-found) .site-backdrop {
   filter: invert(1) grayscale(1);
 }
-.dark .site-frame:has(.not-found) .lumen-backdrop {
+.dark .site-frame:has(.not-found) .site-backdrop {
   filter: grayscale(1) brightness(0.85);
 }
 .not-found-icon {
@@ -1480,9 +1461,15 @@ body {
   /* The box (44px items, 5px padding, 1px border) and its 12px offset. */
   --sidebar-width: 68px;
   --rail-surface: var(--background);
+  /* The nav's boxes are neutral, whatever the accent: they sit on the
+     backdrop and beside cards of every colour. */
+  --nav-surface: #f7f6f3;
+  --nav-border: #dddad4;
 }
 .dark .site-frame {
   --rail-surface: var(--card);
+  --nav-surface: #1d1d1f;
+  --nav-border: #333336;
 }
 .site-sidebar {
   position: fixed;
@@ -1508,8 +1495,8 @@ body {
   flex-direction: column;
   gap: 4px;
   padding: 5px;
-  border: 1px solid var(--border);
-  background: var(--rail-surface);
+  border: 1px solid var(--nav-border);
+  background: var(--nav-surface);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.06),
     0 10px 30px rgb(0 0 0 / 0.12);
@@ -1705,19 +1692,12 @@ body {
   }
 }
 
-/* The page scrim follows the home scroll: the corner fade behind Welcome and
-   About, the full dim behind the apps, crossfading between them. */
+/* Off on corner pages (the home page, the 404), easing as pages change. */
 .site-scrim {
   transition: opacity var(--colour-fade);
 }
-.site-frame[data-scrim="corner"] .site-scrim-dim,
-.site-frame[data-scrim="dim"] .site-scrim-corner {
+.site-frame[data-scrim="corner"] .site-scrim {
   opacity: 0;
-}
-/* The home page's app screens are a screenshot and a few lines, so their
-   backdrop shows through more than on the long app pages. */
-.site-frame:has(.home-screens) .site-scrim-dim {
-  background: color-mix(in srgb, var(--background) 58%, transparent);
 }
 
 /* Cherry and Fuji on the home scroll: each a screen of its own after About,
@@ -1760,8 +1740,8 @@ body {
   gap: 12px;
   width: 56px;
   padding: 18px 0 11px;
-  border: 1px solid var(--border);
-  background: var(--rail-surface);
+  border: 1px solid var(--nav-border);
+  background: var(--nav-surface);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.06),
     0 10px 30px rgb(0 0 0 / 0.12);
@@ -2907,17 +2887,13 @@ body {
   }
 }
 
-/* Paper + pastel: a warm paper tone with soft pastel washes (the section's
-   accent in one corner). The washes sit over the backdrop, masked by noise so
-   the colour itself is grainy, and a fine paper grain and slow mottling lie
-   over everything. */
+/* Paper: a warm paper tone with one soft wash of the section's accent from the
+   bottom-right corner. */
 :root {
-  --wash: 26%;
-  --grain-opacity: 0.06;
+  --wash: 22%;
 }
 :root:not(.dark) {
-  --wash: 50%;
-  --grain-opacity: 0.14;
+  --wash: 34%;
 }
 body {
   background-color: var(--background);
@@ -2938,42 +2914,385 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  background: radial-gradient(
+    90% 80% at 100% 100%,
+    color-mix(in srgb, var(--brand) var(--wash), transparent),
+    transparent 70%
+  );
+}
+/* None on the home page: Welcome is the squares alone, the cards plain paper. */
+.site-frame:has(.home-screens)::after {
+  display: none;
+}
+
+/* ── Stacked cards on the home scroll ────────────────────────────────────────
+   Welcome stays at the top of the window; every section after it is a card
+   that slides in from the right and stays there too, so the cards stack on
+   Welcome, each covering the one before.
+
+   With scroll-driven animations, every card sits stuck at the top of the
+   window from the start, off to the right; the stack is one screen tall plus
+   a screen of scroll per card (--cards, set in home.tsx), and card --i slides
+   in over its own screen of that scroll. Only the slide is animated, so
+   nothing has to cancel out the scroll (which shook the cards when the two
+   were a frame apart). Scrolling and the nav measure each card's place in the
+   stack, not its box (layoutTop in app/lib/smooth-scroll.ts).
+
+   Without them, or with reduced motion, each card scrolls up from below and
+   sticks. On phones, where an app's card is taller than the window (and a
+   stuck card would hide its end), the cards simply scroll in a column. */
+.screen-stack {
+  position: relative;
+}
+@media (min-width: 768px) {
+  .screen-stack > .screen {
+    position: sticky;
+    top: 0;
+  }
+}
+.screen-card {
+  isolation: isolate;
+}
+.screen-card::before {
+  content: "";
+  position: absolute;
+  inset: 12px 0;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+  background: var(--background);
+}
+/* Each card is its own colour: About the nav's neutral, the apps from their
+   icons (Cherry its app's background, Fuji teal from its --brand, set on its card by
+   data-accent). Fixed per card, so nothing swaps as they slide in. The app
+   cards' buttons take a lighter shade of their card. */
+.screen-card {
+  --paper: var(--nav-surface);
+}
+.screen-card::before {
+  background: var(--paper);
+}
+/* In light mode About is Cherry's light grey, ruled with a white grid like a
+   cutting mat under its stickers. */
+:root:not(.dark) .screen-about::before {
+  background-color: #e0dde2;
+  background-image:
+    linear-gradient(#fff 1px, transparent 1px),
+    linear-gradient(90deg, #fff 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+@supports (color: oklch(from red l c h)) {
+  .screen-app {
+    --paper: oklch(from var(--brand) 0.96 calc(c * 0.12) h);
+  }
+  .dark .screen-app {
+    --paper: oklch(from var(--brand) 0.21 calc(c * 0.3) h);
+  }
+  /* Cherry's card is the app's own background, from its screenshots. */
+  .screen-app[data-accent="cherry"] {
+    --paper: #e0dde2;
+  }
+  .dark .screen-app[data-accent="cherry"] {
+    --paper: #0d0a0e;
+  }
+  .screen-app {
+    --rail-surface: color-mix(in oklab, var(--paper), white 55%);
+    --border: color-mix(in oklab, var(--paper), var(--foreground) 14%);
+  }
+  .dark .screen-app {
+    --rail-surface: color-mix(in oklab, var(--paper), white 7%);
+    --border: color-mix(in oklab, var(--paper), white 16%);
+  }
+  /* The main download button: the card's hue, deep on light paper and pale
+     on dark, with the paper as its text. */
+  .screen-app {
+    --button-fill: oklch(from var(--paper) 0.34 calc(c * 2.6) h);
+    --button-text: oklch(from var(--paper) 0.985 calc(c * 0.3) h);
+  }
+  .dark .screen-app {
+    --button-fill: oklch(from var(--paper) 0.93 calc(c * 0.55) h);
+    --button-text: var(--paper);
+  }
+  /* Cherry's paper is nearly grey, so its button keeps the deep red. */
+  .screen-app[data-accent="cherry"] {
+    --button-fill: oklch(0.36 0.1 18);
+  }
+  .dark .screen-app[data-accent="cherry"] {
+    --button-fill: oklch(0.92 0.045 18);
+  }
+  .screen-app .download-button[data-variant="default"] {
+    background: var(--button-fill);
+    color: var(--button-text);
+  }
+  .screen-app .download-button[data-variant="default"]:hover {
+    background: color-mix(in oklab, var(--button-fill) 85%, var(--paper));
+  }
+}
+@media (max-width: 767px) {
+  .screen-card::before {
+    inset: calc(8px + env(safe-area-inset-top)) 0 8px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    /* The scroll the cards slide in over: content, not padding, since a
+       sticky screen stays inside its parent's content box. */
+    .screen-stack::after {
+      content: "";
+      display: block;
+      height: calc(var(--cards) * 100svh);
+    }
+    .screen-stack > .screen {
+      height: 100svh;
+    }
+    .screen-card {
+      margin-top: -100svh;
+      animation: card-in linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(var(--i) * 100svh) calc((var(--i) + 1) * 100svh);
+    }
+    /* Welcome recedes as the first card comes in. */
+    .screen-stack > .screen:not(.screen-card) {
+      animation: card-under linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100svh;
+    }
+    /* Every screen is at the top, so there is nothing to snap to; the wheel
+       still pages between them (app/lib/smooth-scroll.ts). */
+    .home-screens .screen {
+      scroll-snap-align: none;
+    }
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes card-under {
+  to {
+    transform: scale(0.94);
+    opacity: 0.35;
+  }
+}
+
+/* ── Welcome marquee ─────────────────────────────────────────────────────────
+   The tagline in large type running right to left across the whole window,
+   edge to edge (out past the nav and the page's own margins), low on the
+   screen; the blossom sits on its own in the top right corner. */
+.screen-welcome {
+  --marquee-size: clamp(56px, 8.5vw, 136px);
+  --edge-right: calc(12px + env(safe-area-inset-right));
+}
+.screen-welcome .screen-content {
+  position: absolute;
+  top: clamp(28px, 5vh, 56px);
+  right: clamp(28px, 3vw, 48px);
+}
+/* The blossom, a sticker like the About card's (holographic on hover). */
+.screen-welcome .sticker {
+  width: clamp(96px, 10vw, 168px);
+  font-size: clamp(9px, 1vw, 16px);
+}
+.marquee {
+  position: absolute;
+  /* From the window's left edge to its right: 100vw back from the screen's
+     right edge, which sits --edge-right in from the window's. */
+  right: calc(-1 * var(--edge-right));
+  bottom: clamp(12px, 2vh, 24px);
+  left: calc(100% + var(--edge-right) - 100vw);
+  overflow: hidden;
+  font-size: var(--marquee-size);
+  font-weight: 800;
+  /* Room below the baseline, so descenders (y, g, p) and the shadow aren't
+     clipped. */
+  line-height: 1.25;
+  /* Light ink with a hard offset shadow in the backdrop's dark paper (the
+     same in both themes, like the backdrop), no blur, so the line stays
+     crisp over the squares. */
+  color: var(--backdrop-ink);
+  text-shadow: 0.05em 0.05em 0 var(--backdrop-paper);
+  letter-spacing: -0.04em;
+  text-align: left;
+  white-space: nowrap;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+/* The gap after each copy is part of it, so one copy's width is exactly half
+   the track and the loop has no jump. */
+.marquee-track > span {
+  padding-right: 0.5em;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 767px) {
+  .screen-welcome {
+    --marquee-size: clamp(44px, 13vw, 72px);
+    --edge-right: calc(8px + env(safe-area-inset-right));
+  }
+  .marquee {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .screen-welcome .screen-content {
+    top: calc(24px + env(safe-area-inset-top));
+    right: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    position: static;
+    align-self: stretch;
+    overflow: visible;
+    font-size: clamp(30px, 3vw, 40px);
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-align: right;
+    white-space: normal;
+  }
+  .marquee-track {
+    display: block;
+    width: auto;
+    animation: none;
+  }
+  .marquee-track > span + span {
+    display: none;
+  }
+}
+/* Only on Welcome: gone once the first card starts to cover it. */
+.marquee {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.site-frame:not([data-view="welcome"]) .marquee {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ── About ───────────────────────────────────────────────────────────────────
+   Its text sits at the card's bottom right, like the other screens; the
+   stickers on its top left. */
+
+/* Stickers: each with a white edge round its own shape (drawn into the
+   images: the blossom's by its designer, the icons' to match by
+   scripts/build-stickers.mjs), lifted off the card by a soft shadow, and
+   tilted. Sizes and places are in em, so the cluster scales with the window.
+
+   Hovered, a sticker turns holographic: a rainbow foil masked to the art's
+   shape (--art) is laid softly over it (soft light: a sheen, not a wash), its bands and a glare following the
+   pointer (--mx, --my), while the sticker tilts toward the pointer in 3D
+   (--tilt-x, --tilt-y; set in home.tsx). */
+.stickers {
+  position: absolute;
+  top: calc(12px + clamp(32px, 8vh, 96px));
+  left: clamp(16px, 2.5vw, 48px);
+  width: 31.6em;
+  height: 17em;
+  /* As big as the card allows: by its width, and by its height so the
+     cluster stays clear of the text at the bottom. */
+  font-size: clamp(11px, min(1.6vw, 2.25vh), 26px);
+}
+.stickers .sticker {
+  position: absolute;
+  top: calc(var(--y) * 1em);
+  left: calc(var(--x) * 1em);
+  width: calc(var(--w) * 1em);
+}
+.sticker {
+  --mx: 50%;
+  --my: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  display: block;
+  rotate: var(--r, 0deg);
+  transform: perspective(600px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  filter: drop-shadow(0 0.25em 0.45em rgb(0 0 0 / 0.28));
+  transition:
+    scale 0.2s ease,
+    transform 0.45s ease;
+}
+.sticker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  user-select: none;
+}
+.sticker-foil {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--art) center / 100% 100% no-repeat;
+  mask: var(--art) center / 100% 100% no-repeat;
   background:
     radial-gradient(
-      70% 60% at 0% 0%,
-      color-mix(in srgb, #f5b8c8 var(--wash), transparent),
-      transparent 72%
+      circle at var(--mx) var(--my),
+      rgb(255 255 255 / 0.55),
+      rgb(255 255 255 / 0.15) 22%,
+      transparent 50%
     ),
-    radial-gradient(
-      60% 55% at 100% 10%,
-      color-mix(in srgb, #b9d9f0 var(--wash), transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      65% 60% at 90% 100%,
-      color-mix(in srgb, var(--brand) var(--wash), transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      55% 50% at 5% 100%,
-      color-mix(in srgb, #c9e8c9 var(--wash), transparent),
-      transparent 72%
+    repeating-linear-gradient(
+      125deg,
+      hsl(330 100% 72%) 0%,
+      hsl(40 100% 68%) 7%,
+      hsl(90 90% 66%) 14%,
+      hsl(180 90% 66%) 21%,
+      hsl(230 100% 74%) 28%,
+      hsl(290 100% 74%) 35%,
+      hsl(330 100% 72%) 42%
     );
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1.8 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1.8 -0.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
+  background-position:
+    center,
+    var(--mx) var(--my);
+  background-size:
+    100% 100%,
+    260% 260%;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.3s ease;
   pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 2.2 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 1.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
 }
-.dark body::after {
-  mix-blend-mode: screen;
+.sticker:hover {
+  z-index: 1;
+  scale: 1.08;
+  transition:
+    scale 0.2s ease,
+    transform 0.08s linear;
+}
+.sticker:hover .sticker-foil {
+  opacity: 0.45;
+}
+
+/* Pale art (the blossom) is near white, where soft light barely shows:
+   there the foil gives its hue alone, so the petals run through the rainbow
+   and its white edge and centre stay white. */
+.sticker[data-pale] .sticker-foil {
+  mix-blend-mode: color;
+  filter: saturate(1.6);
+}
+.sticker[data-pale]:hover .sticker-foil {
+  opacity: 0.9;
+}
+@media (max-width: 767px) {
+  .stickers {
+    top: calc(8px + env(safe-area-inset-top) + 24px);
+    left: 16px;
+    font-size: min(10px, calc((100vw - 32px) / 31.6));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker,
+  .sticker:hover {
+    transform: none;
+    transition: none;
+  }
 }

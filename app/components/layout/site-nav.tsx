@@ -12,10 +12,11 @@ import { FaYoutube } from "react-icons/fa6"
 
 import { GitHubIcon } from "~/components/icons/github-icon"
 import { XIcon } from "~/components/icons/x-icon"
-import { LumenBackdrop } from "~/components/layout/lumen-backdrop"
+import { Backdrop } from "~/components/layout/backdrop"
 import { useRelease } from "~/components/releases"
 import { site } from "~/data/site"
 import type { AppId } from "~/lib/releases"
+import { scrollToSection } from "~/lib/smooth-scroll"
 
 export type View = "welcome" | "about" | "spin-to-lose" | "cherry" | "fuji"
 /**
@@ -59,7 +60,7 @@ export function scrollToView(view: View, behavior: ScrollBehavior = "smooth") {
     behavior === "smooth" &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   const target = view === "welcome" ? null : document.getElementById(view)
-  if (target) target.scrollIntoView({ behavior: smooth ? "smooth" : "auto" })
+  if (target) scrollToSection(target, smooth ? "smooth" : "auto")
   else window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" })
   window.history.replaceState(window.history.state, "", href(view))
 }
@@ -122,7 +123,8 @@ const FrameContext = createContext<(frame: Frame) => void>(() => {})
 
 /**
  * Tells the frame which nav item is current (null outside the nav, like the
- * 404) and whether the scrim is the corner fade. Set before paint, so a page
+ * 404) and whether its text sits in a corner over the undimmed backdrop. Set
+ * before paint, so a page
  * switch never shows the previous page's state.
  */
 export function useFrame(active: View | null, corner = false) {
@@ -138,24 +140,21 @@ export function useFrame(active: View | null, corner = false) {
  * keeps playing, the nav's highlight slides and the page tag ticks over when
  * the page changes. The nav is a box at the top left on wide screens and along
  * the bottom on narrow ones (the same links, restyled in app.css), over the
- * Lumen backdrop. The scrim keeps text readable: `corner` fades the page surface
- * in behind the bottom-right corner (for the Welcome and About text); otherwise
- * the whole backdrop is dimmed. Pages set both with useFrame; on the home page
- * they follow the section in view, crossfading between the two. Only Welcome
- * and About have a backdrop; the apps and Spin to lose sit on the paper.
+ * blossom backdrop. Corner pages (the home page, the 404) show the backdrop
+ * as is; otherwise a scrim dims it so longer text reads. Pages set both with
+ * useFrame; on the home page the nav follows the section in view. The home
+ * page and the 404 have the backdrop; the app pages and Spin to lose sit on
+ * the paper.
  */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const [frame, setFrame] = useState<Frame>(() => frameFor(pathname))
   const frameRef = useRecolouring()
   const { active, corner } = frame
-  // Only Welcome and About (and the 404, with the blossom) have a backdrop;
-  // the apps and Spin to lose sit on the plain paper.
+  // The home page (every section) and the 404 have the backdrop; the app
+  // pages and Spin to lose sit on the plain paper.
   const appPage = /^\/(cherry|fuji)\/?$/.test(pathname)
-  const backdrop =
-    appPage || (active !== null && active !== "welcome" && active !== "about")
-      ? null
-      : (active ?? "welcome")
+  const backdrop = !(appPage || active === "spin-to-lose")
   return (
     <FrameContext.Provider value={setFrame}>
       <div
@@ -164,15 +163,12 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         className="site-frame"
         data-scrim={corner ? "corner" : "dim"}
         data-view={active}
-        data-accent={
-          active === "cherry" || active === "fuji" ? active : undefined
-        }
+        data-accent={appPage ? active ?? undefined : undefined}
       >
-        <LumenBackdrop view={backdrop} />
+        <Backdrop shown={backdrop} />
         {/* Recolours the backdrop (section 3's slot machine sets the colour). */}
         <div className="site-tint" aria-hidden="true" />
-        <div className="site-scrim site-scrim-corner" aria-hidden="true" />
-        <div className="site-scrim site-scrim-dim" aria-hidden="true" />
+        <div className="site-scrim" aria-hidden="true" />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

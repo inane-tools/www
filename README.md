@@ -41,7 +41,7 @@ The home page is one scroll: Welcome, About, then a screen each for Cherry and F
 section (`/#cherry`, `/#fuji` link straight to them). Mouse wheels page between the
 screens (`app/lib/smooth-scroll.ts`); touch screens snap. From an app page
 (`/cherry`, `/fuji`), the nav goes back to the home sections with a faux-scroll
-view transition. Every page sits on the Lumen backdrop.
+view transition. Every page sits on the blossom backdrop.
 
 Each app page's features lead with large screenshots in rows that alternate
 sides, with a soft brand glow behind each image and optional tags ("New in …",
@@ -80,20 +80,26 @@ Assets in `public/`:
 
 - `inane.svg`: the old wordmark (no longer shown; kept for links to it)
 - `inane-mark.svg`: the flat blossom mark; the favicons are built from it
-- `inane-mark.webp`: the glass blossom shown on the page (sidebar and dock,
-  Welcome); 192 px, trimmed from the designer's PNG, about 10 KB
+- `inane-mark.webp`: the pink blossom shown on the page (sidebar and dock,
+  Welcome); 384 px, trimmed from the designer's PNG, about 13 KB
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`: favicons built from the mark
   by `npm run icons`; `inane-favicon.svg` is the same mark at the old favicon URL
-- `backdrop/dark.html`, `backdrop/light.html`: the home page's Lumen backdrop
-- `og/home.jpg`, `og/cherry.jpg`, `og/fuji.jpg`: share cards (1200×630), built by
-  `npm run og` from a backdrop frame (`scripts/assets/backdrop-still.png`) and the
-  glass blossom (`scripts/assets/inane-mark-glass.png`)
+- `backdrop/blossom.mp4`: the home page backdrop's source clip (see Home backdrop)
+- `og/home.jpg`, `og/cherry.jpg`, `og/fuji.jpg`, `og/spin-to-lose.jpg`: share
+  cards (1200×630), built by `npm run og` (needs `ffmpeg`) on a still of the
+  home backdrop, drawn from a frame of `backdrop/blossom.mp4` the way the site
+  draws it, with the blossom (`scripts/assets/inane-mark.png`, the designer's
+  PNG) and the marquee's hard text shadow
 - `logo.png` (512 px, the search logo), `icon-192.png`, `icon-512.png` and
   `site.webmanifest`: also built by `npm run og`
 - `og-inane.jpg`: the old share card, unused, kept for links already shared
 - `screenshot.webp` / `screenshot-compact.webp`: Cherry dark screenshot (stable URLs)
 - `screenshot-light.webp`: Cherry light screenshot
 - `icons/cherry.webp`: Cherry icon
+- `stickers/*.webp`: Cherry, Fuji, Mikan and Cherry's two screenshots as stickers for the About card,
+  with a white edge matching the blossom's; built by `npm run stickers`
+  (`scripts/build-stickers.mjs`; Mikan's icon is `scripts/assets/mikan-icon.png`,
+  from the mikan repo)
 
 ## Images
 
@@ -103,27 +109,24 @@ source. Drop a new source in `public/` and re-run it.
 
 ## Home backdrop
 
-The home page sits on a dithered cherry blossom loop in the logo pink, made with
-[Lumen](https://github.com/matthewhamilton3141/lumen). `scripts/build-backdrop.mjs`
-decodes the clip with ffmpeg, lights each cell by how pink it is (so blossoms glow
-and the sky stays dark), renders it in Lumen's LED look (round dots, four tones) and
-writes one standalone Lumen player per theme into `public/backdrop/`. The last second
-crossfades into the first, so the 8-second loop has no visible cut.
-`app/components/layout/lumen-backdrop.tsx`, rendered by `SiteFrame` on every page, shows the one matching the theme in a
-fixed, non-interactive iframe; the hidden one is lazy and never fetched unless the
-theme changes. The players pause off screen and hold their first frame under
-reduced motion.
+Welcome and About sit on a looping clip of cherry blossom against the sky, redrawn
+in the browser as a matrix of flat tiles, each stamped with its lightness (00–99)
+(`app/components/layout/backdrop.tsx`, rendered by `SiteFrame`). The sky is snapped
+to a few tones of one blue; blossom and leaves keep their own colours. Tiles ease
+to each frame at their own pace, so the matrix cascades. `app.css` prints it as ink
+on the paper in light mode and screens it on (glowing) in dark mode. It fades out
+for the apps and Spin to lose, plays only while the page is visible, and holds its
+first frame under reduced motion.
 
 Source footage: [Pink flowers on a tree against a blue sky](https://www.pexels.com/video/pink-flowers-on-a-tree-against-a-blue-sky-16050841/)
 by Sach Le van on Pexels (Pexels licence: free to use, no attribution required). The
-clip itself is not kept in this repository. To rebuild, download it, and run against a
-Lumen checkout with its dependencies installed:
+full clip is not kept in this repository. `public/backdrop/blossom.mp4` is an 8-second
+480×270 loop of it (about 216 KB): its last second crossfades into its first, so the
+loop has no visible cut. To rebuild it from the download:
 
 ```bash
-npm run backdrop -- ../lumen --video 16050841-hd_1920_1080_30fps.mp4 --seconds 8 --pink
+ffmpeg -i 16050841-hd_1920_1080_30fps.mp4 -filter_complex "[0:v]fps=24,scale=480:270:flags=area,format=yuv420p,split=3[a][b][c];[a]trim=8:9,setpts=PTS-STARTPTS[t];[b]trim=0:1,setpts=PTS-STARTPTS[h];[t][h]blend=all_expr='A*(1-T)+B*T'[x];[c]trim=1:8,setpts=PTS-STARTPTS[m];[x][m]concat=n=2:v=1:a=0[v]" -map "[v]" -an -c:v libx264 -preset slow -crf 26 -movflags +faststart public/backdrop/blossom.mp4
 ```
-
-Without `--video` the script draws a procedural field of soft lights instead.
 
 ## Adding shadcn components
 
@@ -186,8 +189,7 @@ HTML for the Cloudflare deployment.
   URLs and the sitemap.
 - **Browser colour:** two `theme-color` tags, one per system theme.
 
-To rebuild the share cards and icons: `npm run og`. To render a new backdrop frame
-for them, add `--still <frame>` to the backdrop command (see Home backdrop).
+To rebuild the share cards and icons: `npm run og`.
 
 ## Release updates
 

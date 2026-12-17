@@ -109,9 +109,8 @@ function pageTarget(direction: number, y: number): number | null {
     0
   const view = window.innerHeight - offset
   const screens = sections.map((section) => {
-    const rect = section.getBoundingClientRect()
-    const top = rect.top + window.scrollY - offset
-    return { top, end: top + rect.height }
+    const top = layoutTop(section) - offset
+    return { top, end: top + section.offsetHeight }
   })
   const at = y + 1
   if (direction > 0) {
@@ -126,6 +125,34 @@ function pageTarget(direction: number, y: number): number | null {
   const here = lastWhere(screens, (screen) => screen.top <= at)
   if (here && here.top < y - 1 && here.end - here.top > view + 1) return null
   return above.top
+}
+
+/**
+ * An element's top in the document as laid out, ignoring transforms and sticky
+ * offsets: the home page's cards slide in with scroll-driven transforms and
+ * then stick, so their boxes on screen are not where scrolling to them lands.
+ * A sticky element is placed after its previous sibling instead.
+ */
+export function layoutTop(el: HTMLElement): number {
+  if (getComputedStyle(el).position === "sticky") {
+    const prev = el.previousElementSibling as HTMLElement | null
+    if (prev) return layoutTop(prev) + prev.offsetHeight
+    const parent = el.parentElement
+    if (parent)
+      return layoutTop(parent) + parseFloat(getComputedStyle(parent).paddingTop)
+  }
+  let top = 0
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null)
+    top += e.offsetTop
+  return top
+}
+
+/** Scrolls the window to an element's laid-out top (see layoutTop). */
+export function scrollToSection(el: HTMLElement, behavior: ScrollBehavior) {
+  const offset =
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+    0
+  window.scrollTo({ top: layoutTop(el) - offset, behavior })
 }
 
 type Screen = { top: number; end: number }
