@@ -1,6 +1,5 @@
 // Builds the social share images (Open Graph / Twitter cards), 1200 × 630 JPEGs:
-//   public/og/home.jpg    Welcome: the blossom top right, the tagline across the
-//                         bottom running off the right edge, like the marquee
+//   public/og/home.jpg    the blossom, centred
 //   public/og/cherry.jpg  Cherry's icon, name and description beside its screenshot
 //   public/og/fuji.jpg    the same for Fuji
 //   public/og/spin-to-lose.jpg  Spin to lose's icon and name beside its slot machine
@@ -30,10 +29,8 @@ import sharp from "sharp"
 const W = 1200
 const H = 630
 const BG = "#050505"
-// The backdrop's paper and the marquee's ink (--backdrop-paper and
-// --backdrop-ink in app.css, resolved).
+// The backdrop's paper (--backdrop-paper in app.css, resolved).
 const PAPER = "#230e1a"
-const INK = "#fbedf4"
 const MARK = "scripts/assets/inane-mark.png"
 /** Onest's weights by name: the font family each file declares, and the file. */
 const WEIGHTS = {
@@ -223,32 +220,15 @@ async function save(name, layers) {
 async function home() {
   const mark = await sharp(MARK)
     .trim({ threshold: 1 })
-    .resize({ height: 150 })
+    .resize({ height: 320 })
     .toBuffer({ resolveWithObject: true })
-  // The tagline on one line, bigger than the card is wide, so it runs off
-  // the right edge like the marquee.
-  const line = await text(
-    "fully automated selfish and hedonistic software development",
-    { size: 132, weight: "Extra-Bold", color: INK },
-  )
-  const lineLeft = 0
-  const lineTop = H - line.height - 40
-  const cropped = await sharp(line.input)
-    .extract({
-      left: -lineLeft,
-      top: 0,
-      width: Math.min(W - 48, line.width + lineLeft),
-      height: line.height,
-    })
-    .toBuffer()
   await save("home", [
     { input: await backdrop(), top: 0, left: 0 },
     {
       input: mark.data,
-      top: 48,
-      left: W - mark.info.width - 56,
+      top: Math.round((H - mark.info.height) / 2),
+      left: Math.round((W - mark.info.width) / 2),
     },
-    { input: cropped, top: lineTop, left: 48 },
   ])
 }
 
